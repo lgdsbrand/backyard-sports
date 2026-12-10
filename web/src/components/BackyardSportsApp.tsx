@@ -4,6 +4,11 @@ import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react
 import AllSportsHub from "./AllSportsHub";
 import DashboardClient, { type NhlTabId } from "./DashboardClient";
 import { MyPlaysModal, ParlayBuilderTray } from "./PlayTrackerAndSnapshot";
+import {
+  PropBotHub,
+  SportComingSoonView,
+  type UpcomingSportKey,
+} from "./PropBotAndSoon";
 import SoccerHub from "./SoccerHub";
 import {
   autoGradeTrackedPlays,
@@ -19,7 +24,24 @@ import type {
   SnapshotPayload,
 } from "@/lib/types";
 
-type SportSection = "hub" | "nhl" | "soccer";
+type SportSection =
+  | "hub"
+  | "nhl"
+  | "soccer"
+  | UpcomingSportKey
+  | "propbot";
+
+const UPCOMING_SPORT_TABS: Array<{ id: UpcomingSportKey; label: string }> = [
+  { id: "nfl", label: "NFL" },
+  { id: "nba", label: "NBA" },
+  { id: "mlb", label: "MLB" },
+  { id: "cfb", label: "CFB" },
+  { id: "cbb", label: "CBB" },
+  { id: "golf", label: "Golf" },
+  { id: "ufc", label: "UFC" },
+];
+
+const UPCOMING_SPORT_SET = new Set<string>(UPCOMING_SPORT_TABS.map((t) => t.id));
 
 interface Props {
   nhlPredictions: PredictionsPayload;
@@ -43,6 +65,40 @@ export default function BackyardSportsApp({
     tab: "predictions",
     seq: 0,
   });
+
+  // Persistent Dark / Light Mode Theme (SSR-safe via useSyncExternalStore)
+  const theme: "light" | "dark" = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("storage", onStoreChange);
+      window.addEventListener("backyard-theme-change", onStoreChange);
+      return () => {
+        window.removeEventListener("storage", onStoreChange);
+        window.removeEventListener("backyard-theme-change", onStoreChange);
+      };
+    },
+    () => {
+      try {
+        return window.localStorage.getItem("backyard_theme") === "dark" ? "dark" : "light";
+      } catch {
+        return "light";
+      }
+    },
+    () => "light"
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    try {
+      window.localStorage.setItem("backyard_theme", next);
+      window.dispatchEvent(new Event("backyard-theme-change"));
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   // Shared Top-Right Blank Unit Size ($) Input
   const unitInputStr = useSyncExternalStore(
@@ -175,6 +231,26 @@ export default function BackyardSportsApp({
     }
   };
 
+  const handleLoadParlayLegs = (items: Array<Omit<TrackedPlay, "addedAt" | "status">>) => {
+    const nextLegs: ParlayLeg[] = [];
+    for (const item of items) {
+      if (item.market === "Parlay") continue;
+      nextLegs.push({
+        id: item.id,
+        sport: item.sport === "SOCCER" ? "SOCCER" : "NHL",
+        gameId: item.gameId,
+        date: item.date,
+        matchup: item.matchup,
+        market: item.market,
+        sideLabel: item.sideLabel,
+        odds: item.odds,
+        modelProb: item.modelProb,
+      });
+    }
+    setParlayLegs(nextLegs);
+    setParlayMode(true);
+  };
+
   const handleSaveParlay = ({
     title,
     odds,
@@ -284,27 +360,44 @@ export default function BackyardSportsApp({
     setActiveSport(sport);
   };
 
+  const todayNhlCount = nhlPredictions.games.filter(
+    (g) => g.date === nhlPredictions.slateDate && !g.isCompleted
+  ).length;
+
   return (
     <div className="by-shell">
-      {/* Unified Backyard Sports Global Header */}
-      <header className="site-header">
+      {/* Expanded Backyard Sports Hero Header Banner */}
+      <header className="site-header by-hero-header">
         <div className="header-inner">
-          <div className="header-top">
+          <div className="header-top by-hero-top">
             <div
-              className="brand-block"
+              className="brand-block by-hero-brand"
               style={{ cursor: "pointer" }}
               onClick={() => setActiveSport("hub")}
             >
-              <div className="brand-mark by-brand-mark">BS</div>
+              <div className="brand-mark by-brand-mark by-hero-mark">BS</div>
               <div>
-                <h1 className="brand-title">Backyard Sports</h1>
-                <div className="brand-sub">
-                  Multi-Sport ML Analytics · NHL &amp; 7 European Soccer Leagues · Live DraftKings Odds
+                <div className="by-brand-eyebrow">
+                  MULTI-SPORT PREDICTIVE ANALYTICS · LIVE DRAFTKINGS ODDS
+                </div>
+                <h1 className="brand-title by-hero-title">Backyard Sports</h1>
+                <div className="brand-sub by-hero-sub">
+                  {todayNhlCount} NHL Games Today · {soccerSnapshot.summary.upcoming_fixtures} Soccer Fixtures (7 Leagues) · Auto-Grading &amp; Cross-Sport Parlays
                 </div>
               </div>
             </div>
 
             <div className="by-header-controls">
+              <button
+                id="btn-theme-toggle"
+                type="button"
+                className="by-theme-btn"
+                onClick={toggleTheme}
+                title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              >
+                {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
+              </button>
+
               <button
                 id="btn-global-parlay-builder"
                 type="button"
@@ -346,7 +439,7 @@ export default function BackyardSportsApp({
             </div>
           </div>
 
-          {/* Primary Sport Switcher Bar */}
+          {/* Primary Multi-Sport Switcher Bar */}
           <nav className="tab-nav by-sport-nav" aria-label="Sports switcher">
             <button
               id="sport-tab-hub"
@@ -354,7 +447,7 @@ export default function BackyardSportsApp({
               className={`tab-btn ${activeSport === "hub" ? "active" : ""}`}
               onClick={() => setActiveSport("hub")}
             >
-              All Sports Hub
+              All Sports
             </button>
             <button
               id="sport-tab-nhl"
@@ -362,7 +455,8 @@ export default function BackyardSportsApp({
               className={`tab-btn ${activeSport === "nhl" ? "active" : ""}`}
               onClick={() => setActiveSport("nhl")}
             >
-              🏒 NHL
+              NHL
+              <span className="nav-live-dot" title="Live" />
             </button>
             <button
               id="sport-tab-soccer"
@@ -370,11 +464,28 @@ export default function BackyardSportsApp({
               className={`tab-btn ${activeSport === "soccer" ? "active" : ""}`}
               onClick={() => setActiveSport("soccer")}
             >
-              ⚽ Soccer (7 Leagues)
+              Soccer
+              <span className="nav-live-dot" title="Live" />
             </button>
-            <span className="by-soon-nav-badge" title="Architecture ready to add NBA, MLB, and NFL modules">
-              + NBA · MLB · NFL Soon
-            </span>
+            {UPCOMING_SPORT_TABS.map((sp) => (
+              <button
+                key={sp.id}
+                id={`sport-tab-${sp.id}`}
+                type="button"
+                className={`tab-btn ${activeSport === sp.id ? "active" : ""}`}
+                onClick={() => setActiveSport(sp.id)}
+              >
+                {sp.label}
+              </button>
+            ))}
+            <button
+              id="sport-tab-propbot"
+              type="button"
+              className={`tab-btn by-propbot-tab ${activeSport === "propbot" ? "active" : ""}`}
+              onClick={() => setActiveSport("propbot")}
+            >
+              ⚡ PropBot
+            </button>
           </nav>
         </div>
       </header>
@@ -418,6 +529,21 @@ export default function BackyardSportsApp({
             unitSize={unitSize}
             activeCheckedIds={activeCheckedIds}
             onTogglePlay={handleTogglePlay}
+          />
+        )}
+
+        {UPCOMING_SPORT_SET.has(activeSport) && (
+          <SportComingSoonView
+            sportKey={activeSport as UpcomingSportKey}
+            onJumpToSport={(target) => setActiveSport(target)}
+          />
+        )}
+
+        {activeSport === "propbot" && (
+          <PropBotHub
+            activeCheckedIds={activeCheckedIds}
+            onTogglePlay={handleTogglePlay}
+            onLoadParlayLegs={handleLoadParlayLegs}
           />
         )}
       </main>

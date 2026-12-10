@@ -5575,6 +5575,672 @@ table.data-table tbody tr.highlight-row {
   }
 }
 
+/* ============================================================================
+   EXPANDED BACKYARD SPORTS HERO HEADER BANNER & THEME TOGGLE
+   ============================================================================ */
+
+.by-hero-header {
+  background:
+    radial-gradient(circle at 85% -10%, rgba(16, 185, 129, 0.24), transparent 42%),
+    radial-gradient(circle at 15% 110%, rgba(2, 132, 199, 0.22), transparent 40%),
+    linear-gradient(135deg, #071222 0%, #0b192c 52%, #0e243e 100%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.by-hero-top {
+  padding: 26px 0 22px;
+  gap: 18px;
+}
+
+.by-hero-brand {
+  gap: 16px;
+}
+
+.by-hero-mark {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  font-size: 24px;
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.3);
+}
+
+.by-brand-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #34d399;
+  margin-bottom: 2px;
+}
+
+.by-hero-title {
+  font-size: 32px !important;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.by-hero-sub {
+  font-size: 13px !important;
+  color: #cbd5e1 !important;
+  margin-top: 4px;
+}
+
+.by-theme-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.by-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.by-sport-nav {
+  gap: 2px;
+  overflow-x: auto;
+  padding-top: 2px;
+}
+
+.by-sport-nav .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 13px;
+  font-size: 13px;
+}
+
+.nav-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  display: inline-block;
+}
+
+.by-propbot-tab {
+  margin-left: auto;
+  color: #7dd3fc !important;
+}
+
+.by-propbot-tab.active {
+  color: #ffffff !important;
+  border-bottom-color: #34d399 !important;
+}
+
+/* ============================================================================
+   UPCOMING SPORT BLUEPRINT VIEWS (NFL / NBA / MLB / CFB / CBB / GOLF / UFC)
+   ============================================================================ */
+
+.soon-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.soon-hero-card {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.soon-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.soon-sport-badge {
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 11px;
+  border-radius: 7px;
+}
+
+.soon-status-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.soon-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.soon-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 780px;
+  line-height: 1.5;
+}
+
+.soon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.soon-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 15px;
+}
+
+.soon-box h4 {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.soon-box ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.soon-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+}
+
+.soon-note {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.soon-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================================
+   PROPBOT LIVE SCANNER
+   ============================================================================ */
+
+.propbot-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.propbot-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.propbot-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.propbot-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  background: #0b192c;
+  color: #34d399;
+  padding: 3px 9px;
+  border-radius: 6px;
+  letter-spacing: 0.06em;
+}
+
+.propbot-title {
+  margin: 6px 0 2px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.propbot-auto-parlay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.propbot-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-light);
+}
+
+.propbot-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+.propbot-slider-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.propbot-slider-box strong {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.propbot-slider-box input[type="range"] {
+  width: 100%;
+  accent-color: #0057b8;
+  cursor: pointer;
+}
+
+.propbot-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+}
+
+.propbot-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.propbot-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.propbot-rank {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: #0057b8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.propbot-line-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.propbot-prop-txt {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.propbot-dk-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.propbot-heat-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.propbot-heat-cell {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 7px;
+  padding: 5px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.propbot-heat-cell span {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.propbot-heat-cell strong {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #0d8a55;
+}
+
+.propbot-heat-cell small {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 820px) {
+  .soon-grid {
+    grid-template-columns: 1fr;
+  }
+  .by-hero-title {
+    font-size: 24px !important;
+  }
+  .by-hero-mark {
+    width: 46px;
+    height: 46px;
+    font-size: 19px;
+  }
+}
+
+/* ============================================================================
+   COMPLETE DARK MODE THEME ([data-theme="dark"])
+   ============================================================================ */
+
+html[data-theme="dark"] {
+  --bg-page: #0a101d;
+  --bg-surface: #111a2c;
+  --bg-subtle: #18243b;
+  --border-light: #24334f;
+  --border-strong: #33486e;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .game-card,
+html[data-theme="dark"] .suggested-panel,
+html[data-theme="dark"] .suggested-card,
+html[data-theme="dark"] .btts-panel,
+html[data-theme="dark"] .btts-card,
+html[data-theme="dark"] .kpi-card,
+html[data-theme="dark"] .hub-sport-card,
+html[data-theme="dark"] .dvp-card,
+html[data-theme="dark"] .modal-card,
+html[data-theme="dark"] .pp-modal-card,
+html[data-theme="dark"] .parlay-tray,
+html[data-theme="dark"] .propbot-card {
+  background: var(--bg-surface);
+  border-color: var(--border-light);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .game-card-head,
+html[data-theme="dark"] .pp-table thead th,
+html[data-theme="dark"] .data-table thead th,
+html[data-theme="dark"] .s2-table th,
+html[data-theme="dark"] .pp-modal-header,
+html[data-theme="dark"] .pp-chart-summary-row,
+html[data-theme="dark"] .pp-alt-lines-bar,
+html[data-theme="dark"] .pp-inj-panel,
+html[data-theme="dark"] .hub-sport-kpis,
+html[data-theme="dark"] .soc-metrics-strip,
+html[data-theme="dark"] .soc-prob-box,
+html[data-theme="dark"] .soc-sub-card,
+html[data-theme="dark"] .soc-recent-card,
+html[data-theme="dark"] .soc-trend-card,
+html[data-theme="dark"] .soc-xi-list,
+html[data-theme="dark"] .plays-summary-strip,
+html[data-theme="dark"] .tracked-play-row,
+html[data-theme="dark"] .parlay-leg-item,
+html[data-theme="dark"] .parlay-empty-hint,
+html[data-theme="dark"] .goalie-strip,
+html[data-theme="dark"] .odds-box,
+html[data-theme="dark"] .factor-chip {
+  background: var(--bg-subtle);
+  border-color: var(--border-light);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .pp-modal-nav,
+html[data-theme="dark"] .pp-bar-chart-shell {
+  background: var(--bg-surface);
+  border-color: var(--border-light);
+}
+
+html[data-theme="dark"] .pp-row:hover,
+html[data-theme="dark"] .dvp-matrix-row:hover,
+html[data-theme="dark"] .data-table tbody tr:hover {
+  background: #1a2742;
+}
+
+html[data-theme="dark"] .dvp-matrix-row.selected {
+  background: #1e3256;
+}
+
+html[data-theme="dark"] .pp-search-input,
+html[data-theme="dark"] .search-input,
+html[data-theme="dark"] .pp-select,
+html[data-theme="dark"] .pp-odds-range-box,
+html[data-theme="dark"] .pp-odds-input,
+html[data-theme="dark"] .pp-ou-toggle,
+html[data-theme="dark"] .parlay-field input,
+html[data-theme="dark"] .tracked-unit-edit input,
+html[data-theme="dark"] .rules-input {
+  background: #0d1626;
+  border-color: var(--border-strong);
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .pill-btn,
+html[data-theme="dark"] .pp-date-btn,
+html[data-theme="dark"] .pp-mkt-pill,
+html[data-theme="dark"] .pp-qf-pill,
+html[data-theme="dark"] .pp-win-card,
+html[data-theme="dark"] .pp-mkt-tile,
+html[data-theme="dark"] .pp-def-presets button,
+html[data-theme="dark"] .pp-plus-btn,
+html[data-theme="dark"] .pp-alt-steppers button,
+html[data-theme="dark"] .quick-bet-btn,
+html[data-theme="dark"] .mini-add-btn,
+html[data-theme="dark"] .details-btn,
+html[data-theme="dark"] .action-btn-secondary,
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .modal-close-btn {
+  background: #162238;
+  border-color: var(--border-strong);
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .pill-btn.active,
+html[data-theme="dark"] .pp-mkt-pill.active,
+html[data-theme="dark"] .pp-subview-btn.active,
+html[data-theme="dark"] .pp-ou-toggle button.active,
+html[data-theme="dark"] .pp-mkt-tile.active,
+html[data-theme="dark"] .dvp-pos-btn.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .quick-bet-btn.added,
+html[data-theme="dark"] .mini-add-btn.added,
+html[data-theme="dark"] .pp-plus-btn.tracked {
+  background: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .parlay-payout-bar,
+html[data-theme="dark"] .tracked-play-row.is-parlay-row,
+html[data-theme="dark"] .pp-slider-readout {
+  background: #152742;
+  border-color: #2563eb;
+  color: #e0f2fe;
+}
+
+html[data-theme="dark"] .pp-prop-dir,
+html[data-theme="dark"] .soc-prob-box strong,
+html[data-theme="dark"] .soc-trend-stat,
+html[data-theme="dark"] .s2-heading,
+html[data-theme="dark"] .s2-sky-val,
+html[data-theme="dark"] .team-abbr-big,
+html[data-theme="dark"] .center-at-sign,
+html[data-theme="dark"] .pp-alt-label strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .s2-sky-box {
+  background: #132844;
+  border-color: #0284c7;
+}
+
+html[data-theme="dark"] .s2-sky-lbl {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .pp-heat-td.tone-high {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .pp-heat-td.tone-mid {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+html[data-theme="dark"] .pp-heat-td.tone-low {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .pp-heat-td.tone-empty {
+  background: #111a2c;
+  color: #64748b;
+}
+
+html[data-theme="dark"] .pp-def-pill.tone-weak,
+html[data-theme="dark"] .pp-chance-pill.tone-high,
+html[data-theme="dark"] .dvp-rank-box.tone-weak,
+html[data-theme="dark"] .dvp-rank-mini.tone-weak,
+html[data-theme="dark"] .dvp-overall-pill.tone-weak,
+html[data-theme="dark"] .hub-live-dot-pill,
+html[data-theme="dark"] .sport-soccer {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+html[data-theme="dark"] .pp-def-pill.tone-mid,
+html[data-theme="dark"] .pp-chance-pill.tone-mid,
+html[data-theme="dark"] .dvp-rank-box.tone-mid,
+html[data-theme="dark"] .dvp-rank-mini.tone-mid,
+html[data-theme="dark"] .dvp-overall-pill.tone-mid,
+html[data-theme="dark"] .sport-multi {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+html[data-theme="dark"] .pp-def-pill.tone-elite,
+html[data-theme="dark"] .pp-chance-pill.tone-low,
+html[data-theme="dark"] .dvp-rank-box.tone-elite,
+html[data-theme="dark"] .dvp-rank-mini.tone-elite,
+html[data-theme="dark"] .dvp-overall-pill.tone-elite {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+html[data-theme="dark"] .sport-nhl,
+html[data-theme="dark"] .propbot-rank {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html[data-theme="dark"] .hub-soon-pill,
+html[data-theme="dark"] .tpl-mkt,
+html[data-theme="dark"] .soc-trend-cat,
+html[data-theme="dark"] .pp-pos-chip {
+  background: #1e2d4a;
+  color: #cbd5e1;
+  border-color: #33486e;
+}
+
+html[data-theme="dark"] .pp-inj-goalie-row,
+html[data-theme="dark"] .pp-inj-list li {
+  background: #111a2c;
+  border-color: var(--border-light);
+}
+
+html[data-theme="dark"] .pp-dk-odds-pill {
+  background: #0d1626;
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .pp-bar-upcoming-box {
+  background: rgba(30, 41, 59, 0.55);
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .auto-grade-summary {
+  color: #94a3b8;
+}
+
+
 
 
 
