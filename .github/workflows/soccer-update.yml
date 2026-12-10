@@ -1,0 +1,47 @@
+name: Refresh Soccer Model, Lineups & Odds
+
+on:
+  schedule:
+    # 1:15 AM EST (06:15 UTC), 6:15 AM EST (11:15 UTC), 12:15 PM EST (17:15 UTC), 3:15 PM EST (20:15 UTC)
+    - cron: "15 6,11,17,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-soccer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "pipelines/soccer/requirements.txt"
+
+      - name: Install Soccer Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r pipelines/soccer/requirements.txt
+
+      - name: Run 7-league Soccer ML pipeline
+        working-directory: pipelines/soccer
+        env:
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+        run: python -m ml.run_pipeline --force
+
+      - name: Commit updated Soccer snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/soccer/snapshot.json web/public/data/soccer/snapshot.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(soccer): refresh live predictions, lineups & odds"
+            git push
+          else
+            echo "No Soccer data changes to commit."
+          fi

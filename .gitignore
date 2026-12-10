@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Cached raw data (re-fetched by GitHub Actions)
+data/nhl/raw/
+data/soccer/cache/
+
+# Next.js / Node
+web/node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+
+# OS
+.DS_Store
