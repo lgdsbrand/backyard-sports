@@ -8,6 +8,8 @@ venv/
 # Cached raw data (re-fetched by GitHub Actions)
 data/nhl/raw/
 data/soccer/cache/
+pipelines/cbb/cache/
+pipelines/cbb/artifacts/cbb_features.pkl
 
 # Next.js / Node
 web/node_modules/

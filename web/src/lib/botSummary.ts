@@ -1,3 +1,4 @@
+import type { CbbGame } from "./cbbTypes";
 import type { EuroInjuryItem, EuroMatchup } from "./soccerTypes";
 import type { PredictedGame, PropInjuryItem, TeamLast10Game } from "./types";
 
@@ -14,7 +15,7 @@ export interface BotDetailBullet {
 }
 
 export interface GameBotSummary {
-  sport: "NHL" | "SOCCER";
+  sport: "NHL" | "SOCCER" | "CBB";
   headline: string;
   verdictTone: "strong" | "lean" | "caution";
   verdictLabel: string;
@@ -582,3 +583,142 @@ export function buildSoccerBotSummary(m: EuroMatchup): GameBotSummary {
     bullets,
   };
 }
+
+/* -------------------------------------------------------------------------- */
+/*                                 CBB BOT                                    */
+/* -------------------------------------------------------------------------- */
+
+export function buildCbbBotSummary(g: CbbGame): GameBotSummary {
+  const away = g.awayTeam;
+  const home = g.homeTeam;
+  const fg = g.fullGame;
+  const h1 = g.firstHalf;
+  const ba = g.bestAngle;
+
+  const alerts: BotAlertPill[] = [];
+  const sentences: string[] = [];
+
+  // 1. Lineup PORPAGATU edge
+  const s5Diff = home.s5Porpag - away.s5Porpag;
+  const top8Diff = home.top8Porpag - away.top8Porpag;
+  const porpagLeader = s5Diff >= 0 ? home : away;
+  const porpagGap = Math.abs(s5Diff);
+
+  if (porpagGap >= 2.2) {
+    alerts.push({
+      id: "porpag",
+      tone: "good",
+      icon: "🏀",
+      label: `${porpagLeader.abbrev} +${porpagGap.toFixed(1)} S5 PORPAGATU`,
+    });
+  }
+
+  // 2. Missing / injured rotation PORPAGATU impact
+  const awayMiss = g.lineups.awayMissing || [];
+  const homeMiss = g.lineups.homeMissing || [];
+  const injuryNotes: string[] = [];
+  if (away.missingPorpag >= 1.2 && awayMiss.length > 0) {
+    const names = awayMiss.slice(0, 2).map((p) => `${p.name} (${p.porpag.toFixed(1)} PRPG)`).join(", ");
+    alerts.push({
+      id: "away-inj",
+      tone: "danger",
+      icon: "🚑",
+      label: `${away.abbrev} OUT: -${away.missingPorpag.toFixed(1)} PRPG`,
+    });
+    injuryNotes.push(`${away.name} is missing ${names} (-${away.missingPorpag.toFixed(1)} PORPAGATU off the rotation), which directly weakens their scoring efficiency and half-court creation.`);
+  }
+  if (home.missingPorpag >= 1.2 && homeMiss.length > 0) {
+    const names = homeMiss.slice(0, 2).map((p) => `${p.name} (${p.porpag.toFixed(1)} PRPG)`).join(", ");
+    alerts.push({
+      id: "home-inj",
+      tone: "danger",
+      icon: "🚑",
+      label: `${home.abbrev} OUT: -${home.missingPorpag.toFixed(1)} PRPG`,
+    });
+    injuryNotes.push(`${home.name} is without ${names} (-${home.missingPorpag.toFixed(1)} PORPAGATU), denting their projected starting unit.`);
+  }
+
+  // 3. B2B & rest fatigue
+  if (away.isB2B && !home.isB2B) {
+    alerts.push({ id: "away-b2b", tone: "warn", icon: "🔋", label: `${away.abbrev} Back-to-Back` });
+  } else if (home.isB2B && !away.isB2B) {
+    alerts.push({ id: "home-b2b", tone: "warn", icon: "🔋", label: `${home.abbrev} Back-to-Back` });
+  }
+
+  // 4. Tempo & Totals lean
+  const avgTempo = (home.tempo + away.tempo) / 2;
+  if (avgTempo >= 72.0) {
+    alerts.push({ id: "fast-tempo", tone: "info", icon: "⚡", label: `Fast Pace (${avgTempo.toFixed(1)} poss)` });
+  } else if (avgTempo <= 64.5) {
+    alerts.push({ id: "slow-tempo", tone: "info", icon: "🧊", label: `Grind Tempo (${avgTempo.toFixed(1)} poss)` });
+  }
+
+  // 5. Last-5 form
+  const l5Summary = (arr: CbbGame["homeLast10"]) => {
+    const sub = arr.slice(0, 5);
+    if (sub.length === 0) return { rec: "—", avgPts: 0, avgOpp: 0 };
+    const w = sub.filter((x) => x.won).length;
+    const avgPts = sub.reduce((a, b) => a + b.myPts, 0) / sub.length;
+    const avgOpp = sub.reduce((a, b) => a + b.oppPts, 0) / sub.length;
+    return { rec: `${w}-${sub.length - w}`, avgPts, avgOpp };
+  };
+  const hL5 = l5Summary(g.homeLast10);
+  const aL5 = l5Summary(g.awayLast10);
+
+  sentences.push(
+    `Model projects ${away.abbrev} ${fg.projAwayScore.toFixed(1)} – ${fg.projHomeScore.toFixed(1)} ${home.abbrev} (1H: ${h1.projAwayScore.toFixed(1)}–${h1.projHomeScore.toFixed(1)}), led by a ${porpagLeader.abbrev} +${porpagGap.toFixed(2)} Starting-5 PORPAGATU advantage (${porpagLeader.s5Porpag.toFixed(2)} vs ${(s5Diff >= 0 ? away.s5Porpag : home.s5Porpag).toFixed(2)}).`
+  );
+  if (injuryNotes.length > 0) {
+    sentences.push(injuryNotes.join(" "));
+  }
+  if (away.isB2B || home.isB2B) {
+    const tired = away.isB2B ? away.name : home.name;
+    sentences.push(`${tired} is playing on a back-to-back turnaround — watch for heavy legs on perimeter closeouts and 2nd-half scoring drop-off.`);
+  }
+  sentences.push(
+    `Best angle: ${ba.pickLabel} (${ba.prob.toFixed(1)}% model prob, ${ba.edgePct >= 0 ? "+" : ""}${ba.edgePct.toFixed(1)}% edge vs ${g.provider}).`
+  );
+
+  let verdictTone: GameBotSummary["verdictTone"] = "lean";
+  let verdictLabel = `${ba.pickLabel} · ${ba.edgePct >= 0 ? "+" : ""}${ba.edgePct.toFixed(1)}% Edge`;
+  if (ba.edgePct >= 3.5 && ba.prob >= 58) {
+    verdictTone = "strong";
+    verdictLabel = `★ BEST ANGLE · ${ba.pickLabel}`;
+  } else if (ba.edgePct < 1.5 || (away.missingPorpag >= 2.0 && home.missingPorpag >= 2.0)) {
+    verdictTone = "caution";
+    verdictLabel = `Watchlist · Pass / Small Unit`;
+  }
+
+  const topAwayStar = g.lineups.away[0];
+  const topHomeStar = g.lineups.home[0];
+
+  const bullets: BotDetailBullet[] = [
+    {
+      category: "Lineup PORPAGATU",
+      text: `${away.abbrev} S5 ${away.s5Porpag.toFixed(2)} / Top-8 ${away.top8Porpag.toFixed(2)} (led by ${topAwayStar ? `${topAwayStar.name} ${topAwayStar.porpag.toFixed(1)}` : "—"}) vs ${home.abbrev} S5 ${home.s5Porpag.toFixed(2)} / Top-8 ${home.top8Porpag.toFixed(2)} (led by ${topHomeStar ? `${topHomeStar.name} ${topHomeStar.porpag.toFixed(1)}` : "—"}). Top-8 diff: ${top8Diff >= 0 ? `${home.abbrev} +${top8Diff.toFixed(2)}` : `${away.abbrev} +${Math.abs(top8Diff).toFixed(2)}`}.`,
+    },
+    {
+      category: "Full Game & 1H",
+      text: `FG: ${fg.moneyline.pickLabel} (${fg.moneyline.pickProb.toFixed(1)}%), ${fg.spread.pickLabel} (${fg.spread.pickProb.toFixed(1)}%), ${fg.total.pickLabel} (${fg.total.pickProb.toFixed(1)}%). 1st Half: ${h1.moneyline.pickLabel} (${h1.moneyline.pickProb.toFixed(1)}%), ${h1.spread.pickLabel}, ${h1.total.pickLabel}.`,
+    },
+    {
+      category: "Last 5 & Splits",
+      text: `${away.abbrev} L5 ${aL5.rec} (${aL5.avgPts.toFixed(1)} PPG / ${aL5.avgOpp.toFixed(1)} Opp, ATS ${away.record.ats}, O/U ${away.record.ou}) vs ${home.abbrev} L5 ${hL5.rec} (${hL5.avgPts.toFixed(1)} PPG / ${hL5.avgOpp.toFixed(1)} Opp, ATS ${home.record.ats}, O/U ${home.record.ou}).`,
+    },
+    {
+      category: "Tempo & Context",
+      text: `Proj pace ${avgTempo.toFixed(1)} poss/40 (${away.abbrev} ${away.tempo.toFixed(1)} vs ${home.abbrev} ${home.tempo.toFixed(1)}). Rest: ${away.abbrev} ${away.restDays}d vs ${home.abbrev} ${home.restDays}d${g.neutralSite ? " · Neutral Court" : ""}.`,
+    },
+  ];
+
+  return {
+    sport: "CBB",
+    headline: `${ba.pickLabel} (${ba.prob.toFixed(1)}%) · Proj ${fg.projAwayScore.toFixed(1)}–${fg.projHomeScore.toFixed(1)}`,
+    verdictTone,
+    verdictLabel,
+    alerts: alerts.slice(0, 4),
+    paragraph: sentences.join(" "),
+    bullets,
+  };
+}
+

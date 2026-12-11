@@ -1,6 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import BackyardSportsApp from "@/components/BackyardSportsApp";
+import type {
+  CbbBacktestPayload,
+  CbbFeatureAnalysisPayload,
+  CbbPredictionsPayload,
+  CbbSnapshotPayload,
+} from "@/lib/cbbTypes";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
 import type {
   BacktestPayload,
@@ -24,6 +30,11 @@ export default function HomePage() {
   const nhlFeatureAnalysis = readJson<FeatureAnalysisPayload>("nhl", "feature_analysis.json");
   const nhlPowerRankings = readJson<PowerRankingsPayload>("nhl", "power_rankings.json");
   const soccerSnapshot = readJson<EuroDashboardSnapshot>("soccer", "snapshot.json");
+
+  const cbbPredictions = readJson<CbbPredictionsPayload>("cbb", "predictions.json");
+  const cbbBacktest = readJson<CbbBacktestPayload>("cbb", "backtest.json");
+  const cbbFeatureAnalysis = readJson<CbbFeatureAnalysisPayload>("cbb", "feature_analysis.json");
+  const cbbSnapshot = readJson<CbbSnapshotPayload>("cbb", "snapshot.json");
 
   const nhlInjuriesByGameId: Record<
     number,
@@ -49,6 +60,10 @@ export default function HomePage() {
       nhlPowerRankings={nhlPowerRankings}
       nhlInjuriesByGameId={nhlInjuriesByGameId}
       soccerSnapshot={soccerSnapshot}
+      cbbPredictions={cbbPredictions}
+      cbbBacktest={cbbBacktest}
+      cbbFeatureAnalysis={cbbFeatureAnalysis}
+      cbbSnapshot={cbbSnapshot}
     />
   );
 }

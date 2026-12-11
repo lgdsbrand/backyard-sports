@@ -5,8 +5,9 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { SportLogo, type SportLogoKey } from "./SportLogo";
 import { Sports3DVisualizer, type VisualizerSportStat } from "./Sports3DVisualizer";
-import { buildNhlBotSummary, buildSoccerBotSummary } from "@/lib/botSummary";
+import { buildCbbBotSummary, buildNhlBotSummary, buildSoccerBotSummary } from "@/lib/botSummary";
 import type { SinglePlayMarket, TrackedPlay } from "@/lib/canvasCards";
+import type { CbbPredictionsPayload } from "@/lib/cbbTypes";
 import { fmtAmerican, type EuroDashboardSnapshot, type EuroMatchup } from "@/lib/soccerTypes";
 import type {
   PredictedGame,
@@ -84,6 +85,7 @@ function getEtDateKey(iso: string | undefined): string {
 type MatchupFilter =
   | "FEATURED"
   | "NHL"
+  | "CBB"
   | "EPL"
   | "BUNDESLIGA"
   | "LALIGA"
@@ -93,7 +95,7 @@ type MatchupFilter =
 
 interface FeaturedMatchupCardData {
   key: string;
-  sportKey: "nhl" | "soccer";
+  sportKey: "nhl" | "soccer" | "cbb";
   leagueCode: string;
   leagueColor: string;
   dateTimeLabel: string;
@@ -122,6 +124,7 @@ export default function AllSportsHub({
   nhlSnapshot,
   nhlInjuriesByGameId,
   soccerSnapshot,
+  cbbPredictions,
   unitSize,
   activeCheckedIds,
   onTogglePlay,
@@ -131,6 +134,7 @@ export default function AllSportsHub({
   nhlSnapshot: SnapshotPayload;
   nhlInjuriesByGameId: Record<number, { away: PropInjuryItem[]; home: PropInjuryItem[] }>;
   soccerSnapshot: EuroDashboardSnapshot;
+  cbbPredictions?: CbbPredictionsPayload;
   unitSize: number | null;
   activeCheckedIds: Set<string>;
   onTogglePlay: (play: Omit<TrackedPlay, "addedAt" | "status">) => void;
@@ -150,6 +154,19 @@ export default function AllSportsHub({
     [nhlPredictions.games, slateDate]
   );
 
+  const todayCbbGames = useMemo(
+    () =>
+      (cbbPredictions?.games || []).filter(
+        (g) => g.date === (cbbPredictions?.todayDate || slateDate)
+      ),
+    [cbbPredictions, slateDate]
+  );
+
+  const upcomingCbbCount = useMemo(
+    () => (cbbPredictions?.games || []).filter((g) => g.status !== "final").length,
+    [cbbPredictions]
+  );
+
   // Soccer fixtures scheduled for today (ET) — if early/off-day, fall back to next day's fixtures for ticker visibility
   const todaySoccerFixtures = useMemo<EuroMatchup[]>(() => {
     const all = soccerSnapshot.matchups || [];
@@ -163,11 +180,11 @@ export default function AllSportsHub({
     return (soccerSnapshot.matchups || []).slice(0, 12);
   }, [todaySoccerFixtures, soccerSnapshot.matchups]);
 
-  // Scrolling Scoreboard Ticker items (all games today across NHL + Soccer)
+  // Scrolling Scoreboard Ticker items (all games today across NHL + CBB + Soccer)
   const tickerGames = useMemo(() => {
     const items: Array<{
       id: string;
-      sport: "nhl" | "soccer";
+      sport: "nhl" | "soccer" | "cbb";
       league: string;
       timeLabel: string;
       awayLabel: string;
@@ -195,6 +212,22 @@ export default function AllSportsHub({
       });
     }
 
+    for (const g of todayCbbGames.slice(0, 18)) {
+      const ml = g.fullGame.moneyline;
+      items.push({
+        id: `tk-cbb-${g.gameId}`,
+        sport: "cbb",
+        league: "CBB",
+        timeLabel: g.startTimeEt,
+        awayLabel: g.awayTeam.abbrev,
+        awayLogo: g.awayTeam.logo,
+        homeLabel: g.homeTeam.abbrev,
+        homeLogo: g.homeTeam.logo,
+        sep: "@",
+        favTag: `${ml.pickTeam} ${ml.pickProb.toFixed(0)}%`,
+      });
+    }
+
     for (const m of tickerSoccerFixtures) {
       const hp = toPct(m.prediction.home_win_prob);
       const ap = toPct(m.prediction.away_win_prob);
@@ -215,7 +248,7 @@ export default function AllSportsHub({
     }
 
     return items;
-  }, [todayNhlGames, tickerSoccerFixtures]);
+  }, [todayNhlGames, todayCbbGames, tickerSoccerFixtures]);
 
   // All 10 Sports Today's Game Count Strip + 3D Visualizer Data
   const sportCounts = useMemo<VisualizerSportStat[]>(
@@ -229,6 +262,14 @@ export default function AllSportsHub({
         color: "#38bdf8",
       },
       {
+        key: "cbb",
+        label: "CBB",
+        countToday: todayCbbGames.length,
+        upcomingCount: upcomingCbbCount,
+        live: true,
+        color: "#0ea5e9",
+      },
+      {
         key: "soccer",
         label: "Soccer",
         countToday: todaySoccerFixtures.length,
@@ -240,7 +281,6 @@ export default function AllSportsHub({
       { key: "nba", label: "NBA", countToday: 0, live: false, color: "#f97316" },
       { key: "mlb", label: "MLB", countToday: 0, live: false, color: "#22c55e" },
       { key: "cfb", label: "CFB", countToday: 0, live: false, color: "#f59e0b" },
-      { key: "cbb", label: "CBB", countToday: 0, live: false, color: "#0ea5e9" },
       { key: "golf", label: "Golf", countToday: 0, live: false, color: "#14b8a6" },
       { key: "ufc", label: "UFC", countToday: 0, live: false, color: "#ef4444" },
       { key: "tennis", label: "Tennis", countToday: 0, live: false, color: "#a3e635" },
@@ -248,6 +288,8 @@ export default function AllSportsHub({
     [
       todayNhlGames.length,
       nhlPredictions.games,
+      todayCbbGames.length,
+      upcomingCbbCount,
       todaySoccerFixtures.length,
       soccerSnapshot.summary.upcoming_fixtures,
     ]
@@ -416,13 +458,62 @@ export default function AllSportsHub({
       });
     }
 
-    return out.sort((a, b) => b.priorityScore - a.priorityScore);
-  }, [todayNhlGames, nhlInjuriesByGameId, soccerSnapshot.matchups, slateDate]);
+    // 3. Top CBB Matchups (ranked/power conference & top PORPAGATU edges)
+    for (const g of todayCbbGames.slice(0, 12)) {
+      const ba = g.bestAngle;
+      const ml = g.fullGame.moneyline;
+      const bot = buildCbbBotSummary(g);
+      const market: SinglePlayMarket =
+        ba.market === "SPREAD" ? "Spread" : ba.market === "TOTAL" ? "Over/Under" : "Moneyline";
+      const pickLogo =
+        ml.pickSide === "home" ? g.homeTeam.logo : g.awayTeam.logo;
 
-  // Balanced Featured selection (mix top NHL + top Soccer leagues) or filtered by league
+      out.push({
+        key: `feat-cbb-${g.gameId}`,
+        sportKey: "cbb",
+        leagueCode: "CBB",
+        leagueColor: "#0ea5e9",
+        dateTimeLabel: fmtDateAndTimeET(g.startDateIso, g.date),
+        awayName: g.awayTeam.name,
+        awayShort: g.awayTeam.abbrev,
+        awayLogo: g.awayTeam.logo,
+        awayProb: ml.awayWinProb,
+        awayOdds: ml.awayOdds ?? null,
+        homeName: g.homeTeam.name,
+        homeShort: g.homeTeam.abbrev,
+        homeLogo: g.homeTeam.logo,
+        homeProb: ml.homeWinProb,
+        homeOdds: ml.homeOdds ?? null,
+        pickLogo,
+        pickText: `${ba.pickLabel} (${fmtAmerican(ba.odds)}) · ${ba.prob.toFixed(0)}% Model`,
+        pickOdds: ba.odds,
+        pickTrackPayload: {
+          id: `cbb-fg-${ba.market.toLowerCase()}-${g.gameId}`,
+          sport: "CBB",
+          gameId: g.gameId,
+          date: g.date,
+          matchup: `${g.awayTeam.abbrev} @ ${g.homeTeam.abbrev}`,
+          market,
+          sideLabel: ba.pickLabel,
+          odds: ba.odds,
+          modelProb: ba.prob / 100,
+          units: ba.units,
+        },
+        analysisHeadline: bot.headline,
+        analysisSnippet: bot.alerts[0]?.label || bot.verdictLabel,
+        analysisTone: bot.verdictTone,
+        priorityScore: 98 + g.sortScore + Math.max(0, ba.edgePct) * 2.5,
+      });
+    }
+
+    return out.sort((a, b) => b.priorityScore - a.priorityScore);
+  }, [todayNhlGames, todayCbbGames, nhlInjuriesByGameId, soccerSnapshot.matchups, slateDate]);
+
+  // Balanced Featured selection (mix top NHL + CBB + Soccer) or filtered by league
   const visibleMatchupCards = useMemo(() => {
     if (matchupFilter === "FEATURED") {
-      const nhlTop = allFeaturedCards.filter((c) => c.sportKey === "nhl").slice(0, 2);
+      const nhlTop = allFeaturedCards.filter((c) => c.sportKey === "nhl").slice(0, 1);
+      const cbbTop = allFeaturedCards.filter((c) => c.sportKey === "cbb").slice(0, 2);
       const socTop: FeaturedMatchupCardData[] = [];
       const seenLeagues = new Set<string>();
       for (const c of allFeaturedCards.filter((x) => x.sportKey === "soccer")) {
@@ -430,9 +521,9 @@ export default function AllSportsHub({
           seenLeagues.add(c.leagueCode);
           socTop.push(c);
         }
-        if (socTop.length >= 2) break;
+        if (socTop.length >= 1) break;
       }
-      const merged = [...nhlTop, ...socTop];
+      const merged = [...nhlTop, ...cbbTop, ...socTop];
       if (merged.length < 4) {
         const used = new Set(merged.map((x) => x.key));
         for (const c of allFeaturedCards) {
@@ -447,6 +538,9 @@ export default function AllSportsHub({
     }
     if (matchupFilter === "NHL") {
       return allFeaturedCards.filter((c) => c.sportKey === "nhl").slice(0, 8);
+    }
+    if (matchupFilter === "CBB") {
+      return allFeaturedCards.filter((c) => c.sportKey === "cbb").slice(0, 8);
     }
     if (matchupFilter === "UEFA") {
       return allFeaturedCards
@@ -548,7 +642,8 @@ export default function AllSportsHub({
     return combinedTopPlays.filter((p) => p.sport === feedFilter).slice(0, 8);
   }, [combinedTopPlays, feedFilter]);
 
-  const totalLiveToday = todayNhlGames.length + todaySoccerFixtures.length;
+  const totalLiveToday =
+    todayNhlGames.length + todayCbbGames.length + todaySoccerFixtures.length;
   const nhlMl = nhlSnapshot.moneyline;
 
   return (
@@ -611,6 +706,7 @@ export default function AllSportsHub({
             <p className="home-section-sub">
               <strong>{totalLiveToday}</strong> games live today across active models (
               <strong>{todayNhlGames.length} NHL</strong> ·{" "}
+              <strong>{todayCbbGames.length} CBB</strong> ·{" "}
               <strong>{todaySoccerFixtures.length} Soccer today</strong> /{" "}
               {soccerSnapshot.summary.upcoming_fixtures} upcoming) · 26–27 NHL ML{" "}
               <strong className="mono">
@@ -671,6 +767,7 @@ export default function AllSportsHub({
               [
                 { id: "FEATURED", label: "Featured", logo: null },
                 { id: "NHL", label: "NHL", logo: "nhl" as SportLogoKey },
+                { id: "CBB", label: "CBB", logo: "cbb" as SportLogoKey },
                 { id: "EPL", label: "EPL", logo: "soccer" as SportLogoKey },
                 { id: "BUNDESLIGA", label: "Bundesliga", logo: "soccer" as SportLogoKey },
                 { id: "LALIGA", label: "La Liga", logo: "soccer" as SportLogoKey },
@@ -699,6 +796,9 @@ export default function AllSportsHub({
           <div className="home-feat-links">
             <button type="button" onClick={() => onNavigate("nhl", "predictions")}>
               NHL Scoreboard &amp; Picks
+            </button>
+            <button type="button" onClick={() => onNavigate("cbb")}>
+              CBB PORPAGATU &amp; 1H Model
             </button>
             <button type="button" onClick={() => onNavigate("nhl", "props")}>
               NHL Player Props

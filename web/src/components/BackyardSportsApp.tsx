@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import AllSportsHub from "./AllSportsHub";
 import { AuthProfileModal } from "./AuthProfileModal";
+import CbbHub from "./CbbHub";
 import DashboardClient, { type NhlTabId } from "./DashboardClient";
 import { MyPlaysModal, ParlayBuilderTray } from "./PlayTrackerAndSnapshot";
 import { ProfileHeaderControls } from "./ProfileHeaderControls";
@@ -14,6 +15,12 @@ import {
 import SoccerHub from "./SoccerHub";
 import { SportLogo, type SportLogoKey } from "./SportLogo";
 import type { ParlayLeg, TrackedPlay } from "@/lib/canvasCards";
+import type {
+  CbbBacktestPayload,
+  CbbFeatureAnalysisPayload,
+  CbbPredictionsPayload,
+  CbbSnapshotPayload,
+} from "@/lib/cbbTypes";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
 import type {
   BacktestPayload,
@@ -29,6 +36,7 @@ type SportSection =
   | "hub"
   | "nhl"
   | "soccer"
+  | "cbb"
   | UpcomingSportKey
   | "propbot";
 
@@ -37,7 +45,6 @@ const UPCOMING_SPORT_TABS: Array<{ id: UpcomingSportKey; label: string }> = [
   { id: "nba", label: "NBA" },
   { id: "mlb", label: "MLB" },
   { id: "cfb", label: "CFB" },
-  { id: "cbb", label: "CBB" },
   { id: "golf", label: "Golf" },
   { id: "ufc", label: "UFC" },
   { id: "tennis", label: "Tennis" },
@@ -53,6 +60,10 @@ interface Props {
   nhlPowerRankings: PowerRankingsPayload;
   nhlInjuriesByGameId: Record<number, { away: PropInjuryItem[]; home: PropInjuryItem[] }>;
   soccerSnapshot: EuroDashboardSnapshot;
+  cbbPredictions: CbbPredictionsPayload;
+  cbbBacktest: CbbBacktestPayload;
+  cbbFeatureAnalysis: CbbFeatureAnalysisPayload;
+  cbbSnapshot: CbbSnapshotPayload;
 }
 
 export default function BackyardSportsApp({
@@ -63,6 +74,10 @@ export default function BackyardSportsApp({
   nhlPowerRankings,
   nhlInjuriesByGameId,
   soccerSnapshot,
+  cbbPredictions,
+  cbbBacktest,
+  cbbFeatureAnalysis,
+  cbbSnapshot,
 }: Props) {
   const [activeSport, setActiveSport] = useState<SportSection>("hub");
   const [nhlNavState, setNhlNavState] = useState<{ tab: NhlTabId; seq: number }>({
@@ -85,7 +100,8 @@ export default function BackyardSportsApp({
     if (parlayMode) {
       if (play.market === "Parlay") return;
       const legMarket = play.market;
-      const legSport = play.sport === "SOCCER" ? "SOCCER" : "NHL";
+      const legSport =
+        play.sport === "SOCCER" ? "SOCCER" : play.sport === "CBB" ? "CBB" : "NHL";
       setParlayLegs((prev) => {
         if (prev.some((l) => l.id === play.id)) {
           return prev.filter((l) => l.id !== play.id);
@@ -115,7 +131,7 @@ export default function BackyardSportsApp({
       if (item.market === "Parlay") continue;
       nextLegs.push({
         id: item.id,
-        sport: item.sport === "SOCCER" ? "SOCCER" : "NHL",
+        sport: item.sport === "SOCCER" ? "SOCCER" : item.sport === "CBB" ? "CBB" : "NHL",
         gameId: item.gameId,
         date: item.date,
         matchup: item.matchup,
@@ -167,6 +183,9 @@ export default function BackyardSportsApp({
   const todayNhlCount = nhlPredictions.games.filter(
     (g) => g.date === nhlPredictions.slateDate && !g.isCompleted
   ).length;
+  const todayCbbCount = cbbPredictions.games.filter(
+    (g) => g.date === cbbPredictions.todayDate
+  ).length;
 
   return (
     <div className="by-shell">
@@ -186,7 +205,7 @@ export default function BackyardSportsApp({
                 </div>
                 <h1 className="brand-title by-hero-title">Backyard Sports</h1>
                 <div className="brand-sub by-hero-sub">
-                  {todayNhlCount} NHL Games Today · {soccerSnapshot.summary.upcoming_fixtures} Soccer Fixtures (7 Leagues) · Auto-Grading &amp; Cross-Sport Parlays
+                  {todayNhlCount} NHL · {todayCbbCount} CBB Games Today · {soccerSnapshot.summary.upcoming_fixtures} Soccer Fixtures · Auto-Grading &amp; Cross-Sport Parlays
                 </div>
               </div>
             </div>
@@ -262,6 +281,17 @@ export default function BackyardSportsApp({
             </button>
 
             <button
+              id="sport-tab-cbb"
+              type="button"
+              className={`by-sport-tab is-live-tab ${activeSport === "cbb" ? "active" : ""}`}
+              onClick={() => setActiveSport("cbb")}
+            >
+              <SportLogo sport="cbb" size={17} />
+              <span>CBB</span>
+              <span className="nav-live-dot nav-live-pulse" title="Live" />
+            </button>
+
+            <button
               id="sport-tab-soccer"
               type="button"
               className={`by-sport-tab is-live-tab ${activeSport === "soccer" ? "active" : ""}`}
@@ -307,6 +337,7 @@ export default function BackyardSportsApp({
             nhlSnapshot={nhlSnapshot}
             nhlInjuriesByGameId={nhlInjuriesByGameId}
             soccerSnapshot={soccerSnapshot}
+            cbbPredictions={cbbPredictions}
             unitSize={account.unitSize}
             activeCheckedIds={activeCheckedIds}
             onTogglePlay={handleTogglePlay}
@@ -332,6 +363,20 @@ export default function BackyardSportsApp({
             parlayMode={parlayMode}
             parlayCount={parlayLegs.length}
             onToggleParlayMode={() => setParlayMode((v) => !v)}
+            cloudSignedIn={Boolean(account.user)}
+          />
+        )}
+
+        {activeSport === "cbb" && (
+          <CbbHub
+            predictions={cbbPredictions}
+            backtest={cbbBacktest}
+            featureAnalysis={cbbFeatureAnalysis}
+            snapshot={cbbSnapshot}
+            unitSize={account.unitSize || 0}
+            activeCheckedIds={activeCheckedIds}
+            parlayMode={parlayMode}
+            onTogglePlay={handleTogglePlay}
             cloudSignedIn={Boolean(account.user)}
           />
         )}

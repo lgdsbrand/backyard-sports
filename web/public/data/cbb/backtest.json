@@ -1,0 +1,1705 @@
+{
+  "generatedAt": "2026-12-11T18:02:09.823550+00:00",
+  "seasonsTrained": [
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26",
+    "2026-27"
+  ],
+  "testSeasons": [
+    "2023-24",
+    "2024-25",
+    "2025-26",
+    "2026-27"
+  ],
+  "totalGamesDataset": 24674,
+  "markets": {
+    "fg_ml": {
+      "marketKey": "fg_ml",
+      "marketLabel": "Full Game ML",
+      "task": "classification",
+      "gamesEvaluated": 18959,
+      "winner": {
+        "key": "ensemble",
+        "name": "Stacked Ensemble (Lineup-Weighted)",
+        "logLoss": 0.52681,
+        "brier": 0.17839,
+        "accuracy": 72.42,
+        "auc": 0.7804,
+        "roi": {
+          "bets": 4932,
+          "wins": 2595,
+          "losses": 2337,
+          "winPct": 52.6,
+          "units": 9.74,
+          "roiPct": 0.2
+        }
+      },
+      "arena": [
+        {
+          "key": "ensemble",
+          "name": "Stacked Ensemble (Lineup-Weighted)",
+          "logLoss": 0.52681,
+          "brier": 0.17839,
+          "accuracy": 72.42,
+          "auc": 0.7804,
+          "roi": {
+            "bets": 4932,
+            "wins": 2595,
+            "losses": 2337,
+            "winPct": 52.6,
+            "units": 9.74,
+            "roiPct": 0.2
+          }
+        },
+        {
+          "key": "logreg",
+          "name": "Logistic Regression (L2)",
+          "logLoss": 0.52774,
+          "brier": 0.17872,
+          "accuracy": 72.36,
+          "auc": 0.7795,
+          "roi": {
+            "bets": 5043,
+            "wins": 2660,
+            "losses": 2383,
+            "winPct": 52.7,
+            "units": 17.24,
+            "roiPct": 0.34
+          }
+        },
+        {
+          "key": "lineup_logit",
+          "name": "Lineup-PORPAGATU Priority Logit",
+          "logLoss": 0.52777,
+          "brier": 0.17872,
+          "accuracy": 72.37,
+          "auc": 0.7795,
+          "roi": {
+            "bets": 5047,
+            "wins": 2660,
+            "losses": 2387,
+            "winPct": 52.7,
+            "units": 10.43,
+            "roiPct": 0.21
+          }
+        },
+        {
+          "key": "lgbm",
+          "name": "LightGBM Classifier",
+          "logLoss": 0.52934,
+          "brier": 0.17931,
+          "accuracy": 72.29,
+          "auc": 0.7782,
+          "roi": {
+            "bets": 5207,
+            "wins": 2756,
+            "losses": 2451,
+            "winPct": 52.9,
+            "units": 45.51,
+            "roiPct": 0.87
+          }
+        },
+        {
+          "key": "histgb",
+          "name": "HistGradientBoosting Classifier",
+          "logLoss": 0.53024,
+          "brier": 0.17947,
+          "accuracy": 72.35,
+          "auc": 0.778,
+          "roi": {
+            "bets": 5043,
+            "wins": 2637,
+            "losses": 2406,
+            "winPct": 52.3,
+            "units": -15.14,
+            "roiPct": -0.3
+          }
+        }
+      ],
+      "bySeason": [
+        {
+          "season": "2023-24",
+          "games": 5726,
+          "logLoss": 0.54342,
+          "brier": 0.18387,
+          "accuracy": 71.69,
+          "auc": 0.7698,
+          "roi": {
+            "bets": 1900,
+            "wins": 1015,
+            "losses": 885,
+            "winPct": 53.4,
+            "units": -23.25,
+            "roiPct": -1.22
+          }
+        },
+        {
+          "season": "2024-25",
+          "games": 5764,
+          "logLoss": 0.52501,
+          "brier": 0.17755,
+          "accuracy": 72.81,
+          "auc": 0.7819,
+          "roi": {
+            "bets": 1662,
+            "wins": 840,
+            "losses": 822,
+            "winPct": 50.5,
+            "units": -13.96,
+            "roiPct": -0.84
+          }
+        },
+        {
+          "season": "2025-26",
+          "games": 5752,
+          "logLoss": 0.52816,
+          "brier": 0.1793,
+          "accuracy": 71.92,
+          "auc": 0.7814,
+          "roi": {
+            "bets": 925,
+            "wins": 509,
+            "losses": 416,
+            "winPct": 55.0,
+            "units": 32.77,
+            "roiPct": 3.54
+          }
+        },
+        {
+          "season": "2026-27",
+          "games": 1717,
+          "logLoss": 0.47299,
+          "brier": 0.1599,
+          "accuracy": 75.25,
+          "auc": 0.8114,
+          "roi": {
+            "bets": 445,
+            "wins": 231,
+            "losses": 214,
+            "winPct": 51.9,
+            "units": 14.18,
+            "roiPct": 3.19
+          }
+        }
+      ],
+      "blendWeights": {
+        "logreg": 0.4867,
+        "lineup_logit": 0.2,
+        "lgbm": 0.2822,
+        "histgb": 0.031
+      }
+    },
+    "fg_spread": {
+      "marketKey": "fg_spread",
+      "marketLabel": "Full Game Spread",
+      "task": "regression",
+      "gamesEvaluated": 18959,
+      "winner": {
+        "key": "ensemble",
+        "name": "Stacked Ensemble (Lineup-Weighted)",
+        "mae": 9.166,
+        "rmse": 11.641,
+        "residStd": 11.64,
+        "betting": {
+          "all": {
+            "bets": 18194,
+            "wins": 9433,
+            "losses": 8761,
+            "pushes": 0,
+            "winPct": 51.85,
+            "units": -185.55,
+            "roiPct": -1.02
+          },
+          "strong": {
+            "bets": 5344,
+            "wins": 2782,
+            "losses": 2562,
+            "pushes": 0,
+            "winPct": 52.06,
+            "units": -32.91,
+            "roiPct": -0.62
+          },
+          "strongThreshold": ">= 3.0 pts edge"
+        }
+      },
+      "residStd": 11.64,
+      "arena": [
+        {
+          "key": "ensemble",
+          "name": "Stacked Ensemble (Lineup-Weighted)",
+          "mae": 9.166,
+          "rmse": 11.641,
+          "residStd": 11.64,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9433,
+              "losses": 8761,
+              "pushes": 0,
+              "winPct": 51.85,
+              "units": -185.55,
+              "roiPct": -1.02
+            },
+            "strong": {
+              "bets": 5344,
+              "wins": 2782,
+              "losses": 2562,
+              "pushes": 0,
+              "winPct": 52.06,
+              "units": -32.91,
+              "roiPct": -0.62
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "key": "ridge",
+          "name": "Ridge Regression (L2)",
+          "mae": 9.185,
+          "rmse": 11.665,
+          "residStd": 11.663,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9423,
+              "losses": 8771,
+              "pushes": 0,
+              "winPct": 51.79,
+              "units": -204.64,
+              "roiPct": -1.12
+            },
+            "strong": {
+              "bets": 5789,
+              "wins": 3016,
+              "losses": 2773,
+              "pushes": 0,
+              "winPct": 52.1,
+              "units": -31.18,
+              "roiPct": -0.54
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "key": "lineup_ridge",
+          "name": "Lineup-PORPAGATU Priority Ridge",
+          "mae": 9.185,
+          "rmse": 11.666,
+          "residStd": 11.665,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9421,
+              "losses": 8773,
+              "pushes": 0,
+              "winPct": 51.78,
+              "units": -208.45,
+              "roiPct": -1.15
+            },
+            "strong": {
+              "bets": 5807,
+              "wins": 3031,
+              "losses": 2776,
+              "pushes": 0,
+              "winPct": 52.2,
+              "units": -20.55,
+              "roiPct": -0.35
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "key": "huber",
+          "name": "Huber Robust Regressor",
+          "mae": 9.196,
+          "rmse": 11.684,
+          "residStd": 11.683,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9429,
+              "losses": 8765,
+              "pushes": 0,
+              "winPct": 51.82,
+              "units": -193.18,
+              "roiPct": -1.06
+            },
+            "strong": {
+              "bets": 5610,
+              "wins": 2918,
+              "losses": 2692,
+              "pushes": 0,
+              "winPct": 52.01,
+              "units": -39.27,
+              "roiPct": -0.7
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "key": "lgbm",
+          "name": "LightGBM Regressor",
+          "mae": 9.199,
+          "rmse": 11.676,
+          "residStd": 11.673,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9361,
+              "losses": 8833,
+              "pushes": 0,
+              "winPct": 51.45,
+              "units": -323.0,
+              "roiPct": -1.78
+            },
+            "strong": {
+              "bets": 5605,
+              "wins": 2892,
+              "losses": 2713,
+              "pushes": 0,
+              "winPct": 51.6,
+              "units": -83.91,
+              "roiPct": -1.5
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "key": "elasticnet",
+          "name": "ElasticNet Regressor",
+          "mae": 9.206,
+          "rmse": 11.697,
+          "residStd": 11.694,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9418,
+              "losses": 8776,
+              "pushes": 0,
+              "winPct": 51.76,
+              "units": -214.18,
+              "roiPct": -1.18
+            },
+            "strong": {
+              "bets": 5682,
+              "wins": 2939,
+              "losses": 2743,
+              "pushes": 0,
+              "winPct": 51.72,
+              "units": -71.18,
+              "roiPct": -1.25
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "key": "histgb",
+          "name": "HistGradientBoosting Regressor",
+          "mae": 9.21,
+          "rmse": 11.692,
+          "residStd": 11.689,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9347,
+              "losses": 8847,
+              "pushes": 0,
+              "winPct": 51.37,
+              "units": -349.73,
+              "roiPct": -1.92
+            },
+            "strong": {
+              "bets": 5615,
+              "wins": 2888,
+              "losses": 2727,
+              "pushes": 0,
+              "winPct": 51.43,
+              "units": -101.55,
+              "roiPct": -1.81
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        }
+      ],
+      "bySeason": [
+        {
+          "season": "2023-24",
+          "games": 5726,
+          "mae": 9.107,
+          "rmse": 11.518,
+          "betting": {
+            "all": {
+              "bets": 5304,
+              "wins": 2743,
+              "losses": 2561,
+              "pushes": 0,
+              "winPct": 51.72,
+              "units": -67.36,
+              "roiPct": -1.27
+            },
+            "strong": {
+              "bets": 1599,
+              "wins": 849,
+              "losses": 750,
+              "pushes": 0,
+              "winPct": 53.1,
+              "units": 21.82,
+              "roiPct": 1.36
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "season": "2024-25",
+          "games": 5764,
+          "mae": 9.03,
+          "rmse": 11.568,
+          "betting": {
+            "all": {
+              "bets": 5437,
+              "wins": 2822,
+              "losses": 2615,
+              "pushes": 0,
+              "winPct": 51.9,
+              "units": -49.55,
+              "roiPct": -0.91
+            },
+            "strong": {
+              "bets": 1576,
+              "wins": 819,
+              "losses": 757,
+              "pushes": 0,
+              "winPct": 51.97,
+              "units": -12.45,
+              "roiPct": -0.79
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "season": "2025-26",
+          "games": 5752,
+          "mae": 9.154,
+          "rmse": 11.585,
+          "betting": {
+            "all": {
+              "bets": 5745,
+              "wins": 3012,
+              "losses": 2733,
+              "pushes": 0,
+              "winPct": 52.43,
+              "units": 5.18,
+              "roiPct": 0.09
+            },
+            "strong": {
+              "bets": 1494,
+              "wins": 790,
+              "losses": 704,
+              "pushes": 0,
+              "winPct": 52.88,
+              "units": 14.18,
+              "roiPct": 0.95
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        },
+        {
+          "season": "2026-27",
+          "games": 1717,
+          "mae": 9.854,
+          "rmse": 12.453,
+          "betting": {
+            "all": {
+              "bets": 1708,
+              "wins": 856,
+              "losses": 852,
+              "pushes": 0,
+              "winPct": 50.12,
+              "units": -73.82,
+              "roiPct": -4.32
+            },
+            "strong": {
+              "bets": 675,
+              "wins": 324,
+              "losses": 351,
+              "pushes": 0,
+              "winPct": 48.0,
+              "units": -56.45,
+              "roiPct": -8.36
+            },
+            "strongThreshold": ">= 3.0 pts edge"
+          }
+        }
+      ],
+      "blendWeights": {
+        "ridge": 0.4447,
+        "lineup_ridge": 0.2,
+        "huber": 0.0,
+        "elasticnet": 0.0,
+        "lgbm": 0.3042,
+        "histgb": 0.051
+      }
+    },
+    "fg_total": {
+      "marketKey": "fg_total",
+      "marketLabel": "Full Game Total",
+      "task": "regression",
+      "gamesEvaluated": 18959,
+      "winner": {
+        "key": "huber",
+        "name": "Huber Robust Regressor",
+        "mae": 13.493,
+        "rmse": 17.074,
+        "residStd": 17.06,
+        "betting": {
+          "all": {
+            "bets": 18194,
+            "wins": 9092,
+            "losses": 9102,
+            "pushes": 0,
+            "winPct": 49.97,
+            "units": -836.55,
+            "roiPct": -4.6
+          },
+          "strong": {
+            "bets": 7742,
+            "wins": 3859,
+            "losses": 3883,
+            "pushes": 0,
+            "winPct": 49.85,
+            "units": -374.82,
+            "roiPct": -4.84
+          },
+          "strongThreshold": ">= 3.5 pts edge"
+        }
+      },
+      "residStd": 17.06,
+      "arena": [
+        {
+          "key": "huber",
+          "name": "Huber Robust Regressor",
+          "mae": 13.493,
+          "rmse": 17.074,
+          "residStd": 17.06,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9092,
+              "losses": 9102,
+              "pushes": 0,
+              "winPct": 49.97,
+              "units": -836.55,
+              "roiPct": -4.6
+            },
+            "strong": {
+              "bets": 7742,
+              "wins": 3859,
+              "losses": 3883,
+              "pushes": 0,
+              "winPct": 49.85,
+              "units": -374.82,
+              "roiPct": -4.84
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "key": "ensemble",
+          "name": "Stacked Ensemble (Lineup-Weighted)",
+          "mae": 13.507,
+          "rmse": 17.08,
+          "residStd": 17.051,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9074,
+              "losses": 9120,
+              "pushes": 0,
+              "winPct": 49.87,
+              "units": -870.91,
+              "roiPct": -4.79
+            },
+            "strong": {
+              "bets": 7957,
+              "wins": 3961,
+              "losses": 3996,
+              "pushes": 0,
+              "winPct": 49.78,
+              "units": -395.09,
+              "roiPct": -4.97
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "key": "elasticnet",
+          "name": "ElasticNet Regressor",
+          "mae": 13.531,
+          "rmse": 17.095,
+          "residStd": 17.051,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9067,
+              "losses": 9127,
+              "pushes": 0,
+              "winPct": 49.84,
+              "units": -884.27,
+              "roiPct": -4.86
+            },
+            "strong": {
+              "bets": 8237,
+              "wins": 4111,
+              "losses": 4126,
+              "pushes": 0,
+              "winPct": 49.91,
+              "units": -388.73,
+              "roiPct": -4.72
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "key": "lineup_ridge",
+          "name": "Lineup-PORPAGATU Priority Ridge",
+          "mae": 13.572,
+          "rmse": 17.145,
+          "residStd": 17.081,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9072,
+              "losses": 9122,
+              "pushes": 0,
+              "winPct": 49.86,
+              "units": -874.73,
+              "roiPct": -4.81
+            },
+            "strong": {
+              "bets": 8869,
+              "wins": 4437,
+              "losses": 4432,
+              "pushes": 0,
+              "winPct": 50.03,
+              "units": -398.36,
+              "roiPct": -4.49
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "key": "lgbm",
+          "name": "LightGBM Regressor",
+          "mae": 13.572,
+          "rmse": 17.169,
+          "residStd": 17.128,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9124,
+              "losses": 9070,
+              "pushes": 0,
+              "winPct": 50.15,
+              "units": -775.45,
+              "roiPct": -4.26
+            },
+            "strong": {
+              "bets": 8360,
+              "wins": 4172,
+              "losses": 4188,
+              "pushes": 0,
+              "winPct": 49.9,
+              "units": -395.27,
+              "roiPct": -4.73
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "key": "ridge",
+          "name": "Ridge Regression (L2)",
+          "mae": 13.573,
+          "rmse": 17.146,
+          "residStd": 17.081,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9078,
+              "losses": 9116,
+              "pushes": 0,
+              "winPct": 49.9,
+              "units": -863.27,
+              "roiPct": -4.74
+            },
+            "strong": {
+              "bets": 8858,
+              "wins": 4427,
+              "losses": 4431,
+              "pushes": 0,
+              "winPct": 49.98,
+              "units": -406.45,
+              "roiPct": -4.59
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "key": "histgb",
+          "name": "HistGradientBoosting Regressor",
+          "mae": 13.583,
+          "rmse": 17.188,
+          "residStd": 17.156,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9088,
+              "losses": 9106,
+              "pushes": 0,
+              "winPct": 49.95,
+              "units": -844.18,
+              "roiPct": -4.64
+            },
+            "strong": {
+              "bets": 8245,
+              "wins": 4090,
+              "losses": 4155,
+              "pushes": 0,
+              "winPct": 49.61,
+              "units": -436.82,
+              "roiPct": -5.3
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        }
+      ],
+      "bySeason": [
+        {
+          "season": "2023-24",
+          "games": 5726,
+          "mae": 13.414,
+          "rmse": 17.0,
+          "betting": {
+            "all": {
+              "bets": 5304,
+              "wins": 2691,
+              "losses": 2613,
+              "pushes": 0,
+              "winPct": 50.74,
+              "units": -166.64,
+              "roiPct": -3.14
+            },
+            "strong": {
+              "bets": 2457,
+              "wins": 1251,
+              "losses": 1206,
+              "pushes": 0,
+              "winPct": 50.92,
+              "units": -68.73,
+              "roiPct": -2.8
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "season": "2024-25",
+          "games": 5764,
+          "mae": 13.138,
+          "rmse": 16.74,
+          "betting": {
+            "all": {
+              "bets": 5436,
+              "wins": 2676,
+              "losses": 2760,
+              "pushes": 0,
+              "winPct": 49.23,
+              "units": -327.27,
+              "roiPct": -6.02
+            },
+            "strong": {
+              "bets": 2028,
+              "wins": 977,
+              "losses": 1051,
+              "pushes": 0,
+              "winPct": 48.18,
+              "units": -162.82,
+              "roiPct": -8.03
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "season": "2025-26",
+          "games": 5752,
+          "mae": 13.873,
+          "rmse": 17.373,
+          "betting": {
+            "all": {
+              "bets": 5746,
+              "wins": 2846,
+              "losses": 2900,
+              "pushes": 0,
+              "winPct": 49.53,
+              "units": -312.73,
+              "roiPct": -5.44
+            },
+            "strong": {
+              "bets": 2444,
+              "wins": 1210,
+              "losses": 1234,
+              "pushes": 0,
+              "winPct": 49.51,
+              "units": -134.0,
+              "roiPct": -5.48
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        },
+        {
+          "season": "2026-27",
+          "games": 1717,
+          "mae": 13.679,
+          "rmse": 17.42,
+          "betting": {
+            "all": {
+              "bets": 1708,
+              "wins": 879,
+              "losses": 829,
+              "pushes": 0,
+              "winPct": 51.46,
+              "units": -29.91,
+              "roiPct": -1.75
+            },
+            "strong": {
+              "bets": 813,
+              "wins": 421,
+              "losses": 392,
+              "pushes": 0,
+              "winPct": 51.78,
+              "units": -9.27,
+              "roiPct": -1.14
+            },
+            "strongThreshold": ">= 3.5 pts edge"
+          }
+        }
+      ],
+      "blendWeights": {
+        "ridge": 0.0,
+        "lineup_ridge": 0.2,
+        "huber": 0.5928,
+        "elasticnet": 0.0,
+        "lgbm": 0.2072,
+        "histgb": 0.0
+      }
+    },
+    "h1_ml": {
+      "marketKey": "h1_ml",
+      "marketLabel": "1st Half ML",
+      "task": "classification",
+      "gamesEvaluated": 18255,
+      "winner": {
+        "key": "ensemble",
+        "name": "Stacked Ensemble (Lineup-Weighted)",
+        "logLoss": 0.59293,
+        "brier": 0.20485,
+        "accuracy": 66.89,
+        "auc": 0.7166,
+        "roi": null
+      },
+      "arena": [
+        {
+          "key": "ensemble",
+          "name": "Stacked Ensemble (Lineup-Weighted)",
+          "logLoss": 0.59293,
+          "brier": 0.20485,
+          "accuracy": 66.89,
+          "auc": 0.7166,
+          "roi": null
+        },
+        {
+          "key": "logreg",
+          "name": "Logistic Regression (L2)",
+          "logLoss": 0.59325,
+          "brier": 0.20496,
+          "accuracy": 66.95,
+          "auc": 0.7166,
+          "roi": null
+        },
+        {
+          "key": "lineup_logit",
+          "name": "Lineup-PORPAGATU Priority Logit",
+          "logLoss": 0.59325,
+          "brier": 0.20496,
+          "accuracy": 66.97,
+          "auc": 0.7166,
+          "roi": null
+        },
+        {
+          "key": "lgbm",
+          "name": "LightGBM Classifier",
+          "logLoss": 0.59658,
+          "brier": 0.20626,
+          "accuracy": 66.64,
+          "auc": 0.712,
+          "roi": null
+        },
+        {
+          "key": "histgb",
+          "name": "HistGradientBoosting Classifier",
+          "logLoss": 0.59731,
+          "brier": 0.20653,
+          "accuracy": 66.67,
+          "auc": 0.7105,
+          "roi": null
+        }
+      ],
+      "bySeason": [
+        {
+          "season": "2023-24",
+          "games": 5520,
+          "logLoss": 0.60384,
+          "brier": 0.20933,
+          "accuracy": 66.5,
+          "auc": 0.7084,
+          "roi": null
+        },
+        {
+          "season": "2024-25",
+          "games": 5562,
+          "logLoss": 0.60028,
+          "brier": 0.20778,
+          "accuracy": 66.47,
+          "auc": 0.706,
+          "roi": null
+        },
+        {
+          "season": "2025-26",
+          "games": 5514,
+          "logLoss": 0.5928,
+          "brier": 0.2047,
+          "accuracy": 66.61,
+          "auc": 0.7204,
+          "roi": null
+        },
+        {
+          "season": "2026-27",
+          "games": 1659,
+          "logLoss": 0.53247,
+          "brier": 0.18064,
+          "accuracy": 70.52,
+          "auc": 0.7644,
+          "roi": null
+        }
+      ],
+      "blendWeights": {
+        "logreg": 0.5882,
+        "lineup_logit": 0.2,
+        "lgbm": 0.1678,
+        "histgb": 0.044
+      }
+    },
+    "h1_spread": {
+      "marketKey": "h1_spread",
+      "marketLabel": "1st Half Spread",
+      "task": "regression",
+      "gamesEvaluated": 18959,
+      "winner": {
+        "key": "huber",
+        "name": "Huber Robust Regressor",
+        "mae": 7.399,
+        "rmse": 9.318,
+        "residStd": 9.318,
+        "betting": {
+          "all": {
+            "bets": 18163,
+            "wins": 9280,
+            "losses": 8883,
+            "pushes": 31,
+            "winPct": 51.09,
+            "units": -446.64,
+            "roiPct": -2.46
+          },
+          "strong": {
+            "bets": 4947,
+            "wins": 2542,
+            "losses": 2405,
+            "pushes": 11,
+            "winPct": 51.38,
+            "units": -94.09,
+            "roiPct": -1.9
+          },
+          "strongThreshold": ">= 2.0 pts 1H edge"
+        }
+      },
+      "residStd": 9.318,
+      "arena": [
+        {
+          "key": "huber",
+          "name": "Huber Robust Regressor",
+          "mae": 7.399,
+          "rmse": 9.318,
+          "residStd": 9.318,
+          "betting": {
+            "all": {
+              "bets": 18163,
+              "wins": 9280,
+              "losses": 8883,
+              "pushes": 31,
+              "winPct": 51.09,
+              "units": -446.64,
+              "roiPct": -2.46
+            },
+            "strong": {
+              "bets": 4947,
+              "wins": 2542,
+              "losses": 2405,
+              "pushes": 11,
+              "winPct": 51.38,
+              "units": -94.09,
+              "roiPct": -1.9
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "key": "ensemble",
+          "name": "Stacked Ensemble (Lineup-Weighted)",
+          "mae": 7.4,
+          "rmse": 9.315,
+          "residStd": 9.314,
+          "betting": {
+            "all": {
+              "bets": 18163,
+              "wins": 9252,
+              "losses": 8911,
+              "pushes": 31,
+              "winPct": 50.94,
+              "units": -500.09,
+              "roiPct": -2.75
+            },
+            "strong": {
+              "bets": 4652,
+              "wins": 2378,
+              "losses": 2274,
+              "pushes": 7,
+              "winPct": 51.12,
+              "units": -112.18,
+              "roiPct": -2.41
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "key": "ridge",
+          "name": "Ridge Regression (L2)",
+          "mae": 7.401,
+          "rmse": 9.317,
+          "residStd": 9.317,
+          "betting": {
+            "all": {
+              "bets": 18163,
+              "wins": 9285,
+              "losses": 8878,
+              "pushes": 31,
+              "winPct": 51.12,
+              "units": -437.09,
+              "roiPct": -2.41
+            },
+            "strong": {
+              "bets": 5099,
+              "wins": 2660,
+              "losses": 2439,
+              "pushes": 15,
+              "winPct": 52.17,
+              "units": -20.82,
+              "roiPct": -0.41
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "key": "lineup_ridge",
+          "name": "Lineup-PORPAGATU Priority Ridge",
+          "mae": 7.402,
+          "rmse": 9.318,
+          "residStd": 9.318,
+          "betting": {
+            "all": {
+              "bets": 18163,
+              "wins": 9301,
+              "losses": 8862,
+              "pushes": 31,
+              "winPct": 51.21,
+              "units": -406.55,
+              "roiPct": -2.24
+            },
+            "strong": {
+              "bets": 5129,
+              "wins": 2669,
+              "losses": 2460,
+              "pushes": 14,
+              "winPct": 52.04,
+              "units": -33.64,
+              "roiPct": -0.66
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "key": "elasticnet",
+          "name": "ElasticNet Regressor",
+          "mae": 7.409,
+          "rmse": 9.33,
+          "residStd": 9.329,
+          "betting": {
+            "all": {
+              "bets": 18163,
+              "wins": 9255,
+              "losses": 8908,
+              "pushes": 31,
+              "winPct": 50.96,
+              "units": -494.36,
+              "roiPct": -2.72
+            },
+            "strong": {
+              "bets": 4798,
+              "wins": 2453,
+              "losses": 2345,
+              "pushes": 9,
+              "winPct": 51.13,
+              "units": -115.0,
+              "roiPct": -2.4
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "key": "lgbm",
+          "name": "LightGBM Regressor",
+          "mae": 7.43,
+          "rmse": 9.347,
+          "residStd": 9.346,
+          "betting": {
+            "all": {
+              "bets": 18163,
+              "wins": 9162,
+              "losses": 9001,
+              "pushes": 31,
+              "winPct": 50.44,
+              "units": -671.91,
+              "roiPct": -3.7
+            },
+            "strong": {
+              "bets": 5195,
+              "wins": 2628,
+              "losses": 2567,
+              "pushes": 6,
+              "winPct": 50.59,
+              "units": -177.91,
+              "roiPct": -3.42
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "key": "histgb",
+          "name": "HistGradientBoosting Regressor",
+          "mae": 7.437,
+          "rmse": 9.358,
+          "residStd": 9.357,
+          "betting": {
+            "all": {
+              "bets": 18163,
+              "wins": 9110,
+              "losses": 9053,
+              "pushes": 31,
+              "winPct": 50.16,
+              "units": -771.18,
+              "roiPct": -4.25
+            },
+            "strong": {
+              "bets": 4945,
+              "wins": 2484,
+              "losses": 2461,
+              "pushes": 7,
+              "winPct": 50.23,
+              "units": -202.82,
+              "roiPct": -4.1
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        }
+      ],
+      "bySeason": [
+        {
+          "season": "2023-24",
+          "games": 5726,
+          "mae": 7.28,
+          "rmse": 9.151,
+          "betting": {
+            "all": {
+              "bets": 5293,
+              "wins": 2738,
+              "losses": 2555,
+              "pushes": 11,
+              "winPct": 51.73,
+              "units": -65.91,
+              "roiPct": -1.25
+            },
+            "strong": {
+              "bets": 1603,
+              "wins": 850,
+              "losses": 753,
+              "pushes": 3,
+              "winPct": 53.03,
+              "units": 19.73,
+              "roiPct": 1.23
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "season": "2024-25",
+          "games": 5764,
+          "mae": 7.371,
+          "rmse": 9.305,
+          "betting": {
+            "all": {
+              "bets": 5430,
+              "wins": 2737,
+              "losses": 2693,
+              "pushes": 7,
+              "winPct": 50.41,
+              "units": -204.82,
+              "roiPct": -3.77
+            },
+            "strong": {
+              "bets": 1402,
+              "wins": 726,
+              "losses": 676,
+              "pushes": 1,
+              "winPct": 51.78,
+              "units": -16.0,
+              "roiPct": -1.14
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "season": "2025-26",
+          "games": 5752,
+          "mae": 7.428,
+          "rmse": 9.351,
+          "betting": {
+            "all": {
+              "bets": 5735,
+              "wins": 2969,
+              "losses": 2766,
+              "pushes": 10,
+              "winPct": 51.77,
+              "units": -66.91,
+              "roiPct": -1.17
+            },
+            "strong": {
+              "bets": 1359,
+              "wins": 698,
+              "losses": 661,
+              "pushes": 5,
+              "winPct": 51.36,
+              "units": -26.45,
+              "roiPct": -1.95
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        },
+        {
+          "season": "2026-27",
+          "games": 1717,
+          "mae": 7.793,
+          "rmse": 9.794,
+          "betting": {
+            "all": {
+              "bets": 1705,
+              "wins": 836,
+              "losses": 869,
+              "pushes": 3,
+              "winPct": 49.03,
+              "units": -109.0,
+              "roiPct": -6.39
+            },
+            "strong": {
+              "bets": 583,
+              "wins": 268,
+              "losses": 315,
+              "pushes": 2,
+              "winPct": 45.97,
+              "units": -71.36,
+              "roiPct": -12.24
+            },
+            "strongThreshold": ">= 2.0 pts 1H edge"
+          }
+        }
+      ],
+      "blendWeights": {
+        "ridge": 0.2684,
+        "lineup_ridge": 0.2,
+        "huber": 0.3138,
+        "elasticnet": 0.0,
+        "lgbm": 0.1676,
+        "histgb": 0.0501
+      }
+    },
+    "h1_total": {
+      "marketKey": "h1_total",
+      "marketLabel": "1st Half Total",
+      "task": "regression",
+      "gamesEvaluated": 18959,
+      "winner": {
+        "key": "ensemble",
+        "name": "Stacked Ensemble (Lineup-Weighted)",
+        "mae": 8.071,
+        "rmse": 10.147,
+        "residStd": 10.125,
+        "betting": {
+          "all": {
+            "bets": 18194,
+            "wins": 9025,
+            "losses": 9169,
+            "pushes": 0,
+            "winPct": 49.6,
+            "units": -964.45,
+            "roiPct": -5.3
+          },
+          "strong": {
+            "bets": 3954,
+            "wins": 2001,
+            "losses": 1953,
+            "pushes": 0,
+            "winPct": 50.61,
+            "units": -133.91,
+            "roiPct": -3.39
+          },
+          "strongThreshold": ">= 2.5 pts 1H edge"
+        }
+      },
+      "residStd": 10.125,
+      "arena": [
+        {
+          "key": "ensemble",
+          "name": "Stacked Ensemble (Lineup-Weighted)",
+          "mae": 8.071,
+          "rmse": 10.147,
+          "residStd": 10.125,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9025,
+              "losses": 9169,
+              "pushes": 0,
+              "winPct": 49.6,
+              "units": -964.45,
+              "roiPct": -5.3
+            },
+            "strong": {
+              "bets": 3954,
+              "wins": 2001,
+              "losses": 1953,
+              "pushes": 0,
+              "winPct": 50.61,
+              "units": -133.91,
+              "roiPct": -3.39
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "key": "huber",
+          "name": "Huber Robust Regressor",
+          "mae": 8.076,
+          "rmse": 10.154,
+          "residStd": 10.137,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 8967,
+              "losses": 9227,
+              "pushes": 0,
+              "winPct": 49.29,
+              "units": -1075.18,
+              "roiPct": -5.91
+            },
+            "strong": {
+              "bets": 3906,
+              "wins": 1968,
+              "losses": 1938,
+              "pushes": 0,
+              "winPct": 50.38,
+              "units": -148.91,
+              "roiPct": -3.81
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "key": "elasticnet",
+          "name": "ElasticNet Regressor",
+          "mae": 8.079,
+          "rmse": 10.154,
+          "residStd": 10.13,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9001,
+              "losses": 9193,
+              "pushes": 0,
+              "winPct": 49.47,
+              "units": -1010.27,
+              "roiPct": -5.55
+            },
+            "strong": {
+              "bets": 3903,
+              "wins": 1951,
+              "losses": 1952,
+              "pushes": 0,
+              "winPct": 49.99,
+              "units": -178.36,
+              "roiPct": -4.57
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "key": "histgb",
+          "name": "HistGradientBoosting Regressor",
+          "mae": 8.1,
+          "rmse": 10.189,
+          "residStd": 10.171,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9162,
+              "losses": 9032,
+              "pushes": 0,
+              "winPct": 50.36,
+              "units": -702.91,
+              "roiPct": -3.86
+            },
+            "strong": {
+              "bets": 4797,
+              "wins": 2442,
+              "losses": 2355,
+              "pushes": 0,
+              "winPct": 50.91,
+              "units": -135.0,
+              "roiPct": -2.81
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "key": "lineup_ridge",
+          "name": "Lineup-PORPAGATU Priority Ridge",
+          "mae": 8.104,
+          "rmse": 10.182,
+          "residStd": 10.145,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 8976,
+              "losses": 9218,
+              "pushes": 0,
+              "winPct": 49.33,
+              "units": -1058.0,
+              "roiPct": -5.82
+            },
+            "strong": {
+              "bets": 4515,
+              "wins": 2273,
+              "losses": 2242,
+              "pushes": 0,
+              "winPct": 50.34,
+              "units": -175.64,
+              "roiPct": -3.89
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "key": "ridge",
+          "name": "Ridge Regression (L2)",
+          "mae": 8.105,
+          "rmse": 10.183,
+          "residStd": 10.146,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 8984,
+              "losses": 9210,
+              "pushes": 0,
+              "winPct": 49.38,
+              "units": -1042.73,
+              "roiPct": -5.73
+            },
+            "strong": {
+              "bets": 4515,
+              "wins": 2280,
+              "losses": 2235,
+              "pushes": 0,
+              "winPct": 50.5,
+              "units": -162.27,
+              "roiPct": -3.59
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "key": "lgbm",
+          "name": "LightGBM Regressor",
+          "mae": 8.107,
+          "rmse": 10.19,
+          "residStd": 10.167,
+          "betting": {
+            "all": {
+              "bets": 18194,
+              "wins": 9123,
+              "losses": 9071,
+              "pushes": 0,
+              "winPct": 50.14,
+              "units": -777.36,
+              "roiPct": -4.27
+            },
+            "strong": {
+              "bets": 4849,
+              "wins": 2458,
+              "losses": 2391,
+              "pushes": 0,
+              "winPct": 50.69,
+              "units": -156.45,
+              "roiPct": -3.23
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        }
+      ],
+      "bySeason": [
+        {
+          "season": "2023-24",
+          "games": 5726,
+          "mae": 7.965,
+          "rmse": 10.052,
+          "betting": {
+            "all": {
+              "bets": 5304,
+              "wins": 2664,
+              "losses": 2640,
+              "pushes": 0,
+              "winPct": 50.23,
+              "units": -218.18,
+              "roiPct": -4.11
+            },
+            "strong": {
+              "bets": 1437,
+              "wins": 737,
+              "losses": 700,
+              "pushes": 0,
+              "winPct": 51.29,
+              "units": -30.0,
+              "roiPct": -2.09
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "season": "2024-25",
+          "games": 5764,
+          "mae": 7.956,
+          "rmse": 9.972,
+          "betting": {
+            "all": {
+              "bets": 5436,
+              "wins": 2700,
+              "losses": 2736,
+              "pushes": 0,
+              "winPct": 49.67,
+              "units": -281.45,
+              "roiPct": -5.18
+            },
+            "strong": {
+              "bets": 860,
+              "wins": 424,
+              "losses": 436,
+              "pushes": 0,
+              "winPct": 49.3,
+              "units": -50.55,
+              "roiPct": -5.88
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "season": "2025-26",
+          "games": 5752,
+          "mae": 8.232,
+          "rmse": 10.341,
+          "betting": {
+            "all": {
+              "bets": 5746,
+              "wins": 2799,
+              "losses": 2947,
+              "pushes": 0,
+              "winPct": 48.71,
+              "units": -402.45,
+              "roiPct": -7.0
+            },
+            "strong": {
+              "bets": 1156,
+              "wins": 593,
+              "losses": 563,
+              "pushes": 0,
+              "winPct": 51.3,
+              "units": -23.91,
+              "roiPct": -2.07
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        },
+        {
+          "season": "2026-27",
+          "games": 1717,
+          "mae": 8.271,
+          "rmse": 10.39,
+          "betting": {
+            "all": {
+              "bets": 1708,
+              "wins": 862,
+              "losses": 846,
+              "pushes": 0,
+              "winPct": 50.47,
+              "units": -62.36,
+              "roiPct": -3.65
+            },
+            "strong": {
+              "bets": 501,
+              "wins": 247,
+              "losses": 254,
+              "pushes": 0,
+              "winPct": 49.3,
+              "units": -29.45,
+              "roiPct": -5.88
+            },
+            "strongThreshold": ">= 2.5 pts 1H edge"
+          }
+        }
+      ],
+      "blendWeights": {
+        "ridge": 0.0,
+        "lineup_ridge": 0.2,
+        "huber": 0.4964,
+        "elasticnet": 0.0,
+        "lgbm": 0.1228,
+        "histgb": 0.1808
+      }
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "generatedAt": "2026-12-11T18:02:53.772567+00:00",
+  "season": "2026-27",
+  "yesterdayDate": "2026-12-10",
+  "yesterday": {
+    "games": 19,
+    "fgMl": {
+      "wins": 16,
+      "losses": 3,
+      "winPct": 84.2
+    },
+    "fgSpread": {
+      "wins": 14,
+      "losses": 5,
+      "winPct": 73.7
+    },
+    "fgTotal": {
+      "wins": 11,
+      "losses": 8,
+      "winPct": 57.9
+    },
+    "h1Ml": {
+      "wins": 16,
+      "losses": 3,
+      "winPct": 84.2
+    },
+    "h1Spread": {
+      "wins": 11,
+      "losses": 8,
+      "winPct": 57.9
+    },
+    "h1Total": {
+      "wins": 12,
+      "losses": 6,
+      "winPct": 66.7
+    }
+  },
+  "seasonYtd": {
+    "fgMl": {
+      "season": "2026-27",
+      "games": 1717,
+      "logLoss": 0.47299,
+      "brier": 0.1599,
+      "accuracy": 75.25,
+      "auc": 0.8114,
+      "roi": {
+        "bets": 445,
+        "wins": 231,
+        "losses": 214,
+        "winPct": 51.9,
+        "units": 14.18,
+        "roiPct": 3.19
+      }
+    },
+    "fgSpread": {
+      "season": "2026-27",
+      "games": 1717,
+      "mae": 9.854,
+      "rmse": 12.453,
+      "betting": {
+        "all": {
+          "bets": 1708,
+          "wins": 856,
+          "losses": 852,
+          "pushes": 0,
+          "winPct": 50.12,
+          "units": -73.82,
+          "roiPct": -4.32
+        },
+        "strong": {
+          "bets": 675,
+          "wins": 324,
+          "losses": 351,
+          "pushes": 0,
+          "winPct": 48.0,
+          "units": -56.45,
+          "roiPct": -8.36
+        },
+        "strongThreshold": ">= 3.0 pts edge"
+      }
+    },
+    "fgTotal": {
+      "season": "2026-27",
+      "games": 1717,
+      "mae": 13.679,
+      "rmse": 17.42,
+      "betting": {
+        "all": {
+          "bets": 1708,
+          "wins": 879,
+          "losses": 829,
+          "pushes": 0,
+          "winPct": 51.46,
+          "units": -29.91,
+          "roiPct": -1.75
+        },
+        "strong": {
+          "bets": 813,
+          "wins": 421,
+          "losses": 392,
+          "pushes": 0,
+          "winPct": 51.78,
+          "units": -9.27,
+          "roiPct": -1.14
+        },
+        "strongThreshold": ">= 3.5 pts edge"
+      }
+    },
+    "h1Ml": {
+      "season": "2026-27",
+      "games": 1659,
+      "logLoss": 0.53247,
+      "brier": 0.18064,
+      "accuracy": 70.52,
+      "auc": 0.7644,
+      "roi": null
+    },
+    "h1Spread": {
+      "season": "2026-27",
+      "games": 1717,
+      "mae": 7.793,
+      "rmse": 9.794,
+      "betting": {
+        "all": {
+          "bets": 1705,
+          "wins": 836,
+          "losses": 869,
+          "pushes": 3,
+          "winPct": 49.03,
+          "units": -109.0,
+          "roiPct": -6.39
+        },
+        "strong": {
+          "bets": 583,
+          "wins": 268,
+          "losses": 315,
+          "pushes": 2,
+          "winPct": 45.97,
+          "units": -71.36,
+          "roiPct": -12.24
+        },
+        "strongThreshold": ">= 2.0 pts 1H edge"
+      }
+    },
+    "h1Total": {
+      "season": "2026-27",
+      "games": 1717,
+      "mae": 8.271,
+      "rmse": 10.39,
+      "betting": {
+        "all": {
+          "bets": 1708,
+          "wins": 862,
+          "losses": 846,
+          "pushes": 0,
+          "winPct": 50.47,
+          "units": -62.36,
+          "roiPct": -3.65
+        },
+        "strong": {
+          "bets": 501,
+          "wins": 247,
+          "losses": 254,
+          "pushes": 0,
+          "winPct": 49.3,
+          "units": -29.45,
+          "roiPct": -5.88
+        },
+        "strongThreshold": ">= 2.5 pts 1H edge"
+      }
+    }
+  }
+}

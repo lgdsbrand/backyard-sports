@@ -1,6 +1,6 @@
 import type { PredictedGame } from "./types";
 
-export type SportTag = "NHL" | "SOCCER";
+export type SportTag = "NHL" | "SOCCER" | "CBB";
 
 export type SinglePlayMarket =
   | "Moneyline"
@@ -9,7 +9,10 @@ export type SinglePlayMarket =
   | "BTTS 2+"
   | "Player Prop"
   | "1X2"
-  | "BTTS";
+  | "BTTS"
+  | "1H Moneyline"
+  | "1H Spread"
+  | "1H Total";
 
 export interface ParlayLeg {
   id: string;
