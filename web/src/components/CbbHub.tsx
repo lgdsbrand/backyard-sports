@@ -40,6 +40,12 @@ function fmtOdds(odds: number | null | undefined): string {
   return r > 0 ? `+${r}` : `${r}`;
 }
 
+function fmtSpread(val: number | null | undefined): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return "—";
+  if (Math.abs(val) < 0.05) return "PK";
+  return val > 0 ? `+${val.toFixed(1)}` : val.toFixed(1);
+}
+
 function porpagTone(val: number): string {
   if (val >= 3.5) return "elite";
   if (val >= 1.8) return "good";
@@ -284,6 +290,47 @@ export default function CbbHub({
     out.sort((a, b) => b.edgePct - a.edgePct || b.confidence - a.confidence);
     return out.slice(0, 12);
   }, [dayGames, minConfidence, minEdge, minOdds, maxOdds]);
+
+  // Parlay Pieces: High-confidence ML winners (>= 68% model win probability) with odds -500 or better
+  const parlayPieces = useMemo(() => {
+    const pieces: Array<{
+      id: string;
+      game: CbbGame;
+      teamAbbrev: string;
+      teamName: string;
+      teamLogo: string;
+      pickLabel: string;
+      odds: number;
+      winProb: number;
+      edgePct: number;
+      porpagSummary: string;
+    }> = [];
+
+    for (const g of dayGames) {
+      if (!g.hasBookOdds) continue;
+      const ml = g.fullGame.moneyline;
+      if (ml.pickProb >= 68.0 && ml.pickOdds >= -500) {
+        const isHome = ml.pickSide === "home";
+        const team = isHome ? g.homeTeam : g.awayTeam;
+        const opp = isHome ? g.awayTeam : g.homeTeam;
+        pieces.push({
+          id: `cbb-fg-ml-${g.gameId}`,
+          game: g,
+          teamAbbrev: team.abbrev,
+          teamName: team.name,
+          teamLogo: team.logo,
+          pickLabel: `${ml.pickLabel} (${fmtOdds(ml.pickOdds)})`,
+          odds: ml.pickOdds,
+          winProb: ml.pickProb,
+          edgePct: ml.edgePct,
+          porpagSummary: `S5 PRPG ${team.s5Porpag.toFixed(1)} vs ${opp.s5Porpag.toFixed(1)}`,
+        });
+      }
+    }
+
+    pieces.sort((a, b) => b.winProb - a.winProb || b.edgePct - a.edgePct);
+    return pieces;
+  }, [dayGames]);
 
   const makeToggleHandler = (
     id: string,
@@ -568,6 +615,85 @@ export default function CbbHub({
             )}
           </div>
 
+          {/* ======================== PARLAY PIECES (>= 68% ML WIN & ODDS -500 OR BETTER) ======================== */}
+          <div className="panel cbb-parlay-pieces-panel" id="cbb-parlay-pieces">
+            <div className="cbb-pp-head">
+              <div>
+                <h2 className="section-title">
+                  🔗 Parlay Pieces — {selectedDate === "ALL" ? "All Days" : selectedDate} ({parlayPieces.length})
+                </h2>
+                <p className="section-sub">
+                  High-confidence Moneyline winners (<strong>68%+ model chance to win</strong>) priced at <strong>-500 or better</strong>
+                </p>
+              </div>
+              <span className="cbb-pp-rule-badge">≥ 68% ML · Odds ≥ -500</span>
+            </div>
+
+            {parlayPieces.length > 0 ? (
+              <div className="cbb-pp-grid">
+                {parlayPieces.map((pp) => {
+                  const checked = activeCheckedIds.has(pp.id);
+                  return (
+                    <div key={pp.id} className="cbb-pp-card">
+                      <div className="cbb-pp-left">
+                        {pp.teamLogo ? (
+                          <img
+                            src={pp.teamLogo}
+                            alt={pp.teamAbbrev}
+                            className="cbb-pp-logo"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).style.display = "none";
+                            }}
+                          />
+                        ) : (
+                          <span className="cbb-pp-logo-fallback">{pp.teamAbbrev}</span>
+                        )}
+                        <div className="cbb-pp-info">
+                          <div className="cbb-pp-title-row">
+                            <span className="cbb-pp-pick">{pp.pickLabel}</span>
+                          </div>
+                          <div className="cbb-pp-matchup">
+                            {pp.game.awayTeam.abbrev} @ {pp.game.homeTeam.abbrev} · {pp.game.startTimeEt}
+                          </div>
+                          <div className="cbb-pp-prpg">{pp.porpagSummary}</div>
+                        </div>
+                      </div>
+
+                      <div className="cbb-pp-right">
+                        <div className="cbb-pp-prob-badge">
+                          <strong>{pp.winProb.toFixed(1)}%</strong>
+                          <span>ML Win</span>
+                        </div>
+                        <button
+                          type="button"
+                          className={`add-play-btn ${checked ? "added" : ""}`}
+                          title={parlayMode ? "Add to Parlay Builder" : "Add to My Plays"}
+                          onClick={() =>
+                            makeToggleHandler(
+                              pp.id,
+                              pp.game,
+                              "Moneyline",
+                              pp.pickLabel,
+                              pp.odds,
+                              pp.winProb,
+                              1.0
+                            )
+                          }
+                        >
+                          {checked ? "✓" : "+"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="cbb-empty-sug">
+                No games on this date currently qualify for Parlay Pieces (≥ 68% ML win probability at -500 or better) — check Today or Saturday&apos;s slate.
+              </div>
+            )}
+          </div>
+
           {/* ======================== ODDSPHERE-STYLE CBB GAME CARDS ======================== */}
           <div className="cbb-games-grid">
             {dayGames.map((g) => {
@@ -586,18 +712,19 @@ export default function CbbHub({
               const h1TotId = `cbb-h1-tot-${g.gameId}`;
               const h1SpId = `cbb-h1-sp-${g.gameId}`;
 
+              const homeFav = fg.moneyline.homeWinProb >= fg.moneyline.awayWinProb;
               const botSummary = isBotOpen ? buildCbbBotSummary(g) : null;
 
               return (
                 <article key={g.gameId} className="cbb-os-card" id={`cbb-card-${g.gameId}`}>
-                  {/* Top Matchup Row (OddsSphere Header) */}
-                  <div className="cbb-os-head">
-                    <div className="cbb-os-team">
+                  {/* NHL-Style Centered Matchup Row: Away + ML | Big Bold @ + OVR/A-H/L10 | Home + ML */}
+                  <div className="matchup-row-centered cbb-nhl-matchup-row">
+                    <div className="team-col">
                       {away.logo ? (
                         <img
                           src={away.logo}
                           alt={away.abbrev}
-                          className="cbb-os-logo"
+                          className="team-logo-lg"
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).style.display = "none";
                           }}
@@ -605,29 +732,27 @@ export default function CbbHub({
                       ) : (
                         <span className="cbb-os-logo-fallback">{away.abbrev}</span>
                       )}
-                      <div className="cbb-os-team-text">
-                        <div className="cbb-os-abbrev-row">
-                          {away.apRank && <span className="cbb-rank-tag">#{away.apRank}</span>}
-                          <span className="cbb-os-abbrev">{away.abbrev}</span>
-                          {away.record.adjEmRank && (
-                            <span className="cbb-em-rank">T#{away.record.adjEmRank}</span>
-                          )}
-                        </div>
-                        <div className="cbb-os-name">{away.name}</div>
-                        <div className="cbb-os-rec-mini">
-                          {away.record.overall} · {away.record.splitLabel} {away.record.split} · L10 {away.record.last10}
-                        </div>
+                      <div className="cbb-ml-under-logo">
+                        <span className="cbb-ml-lbl">ML</span>
+                        <strong>{fmtOdds(fg.moneyline.awayOdds)}</strong>
+                      </div>
+                      <div className="team-col-name">
+                        {away.apRank && <span className="cbb-rank-tag">#{away.apRank}</span>}
+                        <span>{away.name}</span>
+                        {!homeFav && <span className="pick-tag">PICK</span>}
+                        {away.isB2B && <span className="b2b-tag">B2B</span>}
+                      </div>
+                      <div className="team-col-meta">
+                        {away.record.adjEmRank ? `T#${away.record.adjEmRank} · ` : ""}
+                        S5 PRPG {away.s5Porpag.toFixed(1)}
                       </div>
                     </div>
 
-                    <div className="cbb-os-at-col">
-                      <span className="cbb-os-at">@</span>
+                    <div className="center-records-col">
+                      <span className="at-symbol-lg">@</span>
                       {g.actual ? (
                         <div className="cbb-final-pill">
                           FINAL {g.actual.awayScore}–{g.actual.homeScore}
-                          {g.actual.h1AwayScore !== null && g.actual.h1HomeScore !== null && (
-                            <span> (1H: {g.actual.h1AwayScore}–{g.actual.h1HomeScore})</span>
-                          )}
                         </div>
                       ) : (
                         <div className="cbb-time-chip">
@@ -635,27 +760,31 @@ export default function CbbHub({
                           {g.neutralSite ? " · Neutral" : ""}
                         </div>
                       )}
-                    </div>
-
-                    <div className="cbb-os-team cbb-os-team-right">
-                      <div className="cbb-os-team-text cbb-os-team-text-right">
-                        <div className="cbb-os-abbrev-row cbb-os-abbrev-row-right">
-                          {home.record.adjEmRank && (
-                            <span className="cbb-em-rank">T#{home.record.adjEmRank}</span>
-                          )}
-                          <span className="cbb-os-abbrev">{home.abbrev}</span>
-                          {home.apRank && <span className="cbb-rank-tag">#{home.apRank}</span>}
+                      <div className="center-records-table">
+                        <div className="center-rec-row">
+                          <span className="center-rec-val-left">{away.record.overall}</span>
+                          <span className="center-rec-lbl">OVR</span>
+                          <span className="center-rec-val-right">{home.record.overall}</span>
                         </div>
-                        <div className="cbb-os-name">{home.name}</div>
-                        <div className="cbb-os-rec-mini">
-                          {home.record.overall} · {home.record.splitLabel} {home.record.split} · L10 {home.record.last10}
+                        <div className="center-rec-row">
+                          <span className="center-rec-val-left">{away.record.split}</span>
+                          <span className="center-rec-lbl">A/H</span>
+                          <span className="center-rec-val-right">{home.record.split}</span>
+                        </div>
+                        <div className="center-rec-row">
+                          <span className="center-rec-val-left">{away.record.last10}</span>
+                          <span className="center-rec-lbl">L10</span>
+                          <span className="center-rec-val-right">{home.record.last10}</span>
                         </div>
                       </div>
+                    </div>
+
+                    <div className="team-col">
                       {home.logo ? (
                         <img
                           src={home.logo}
                           alt={home.abbrev}
-                          className="cbb-os-logo"
+                          className="team-logo-lg"
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).style.display = "none";
                           }}
@@ -663,6 +792,20 @@ export default function CbbHub({
                       ) : (
                         <span className="cbb-os-logo-fallback">{home.abbrev}</span>
                       )}
+                      <div className="cbb-ml-under-logo">
+                        <span className="cbb-ml-lbl">ML</span>
+                        <strong>{fmtOdds(fg.moneyline.homeOdds)}</strong>
+                      </div>
+                      <div className="team-col-name">
+                        {home.isB2B && <span className="b2b-tag">B2B</span>}
+                        {homeFav && <span className="pick-tag">PICK</span>}
+                        <span>{home.name}</span>
+                        {home.apRank && <span className="cbb-rank-tag">#{home.apRank}</span>}
+                      </div>
+                      <div className="team-col-meta">
+                        {home.record.adjEmRank ? `T#${home.record.adjEmRank} · ` : ""}
+                        S5 PRPG {home.s5Porpag.toFixed(1)}
+                      </div>
                     </div>
                   </div>
 
@@ -814,6 +957,64 @@ export default function CbbHub({
                           {g.bestAngle.edgePct >= 0 ? "+" : ""}
                           {g.bestAngle.edgePct.toFixed(1)} pp
                         </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* VEGAS vs MODEL SPREAD & O/U COMPARISON BAR */}
+                  <div className="cbb-vegas-vs-model">
+                    <div className="cbb-vvm-box">
+                      <div className="cbb-vvm-head">
+                        <span>SPREAD · VEGAS vs MODEL</span>
+                        {fg.spread.bookHomeSpread !== null && fg.spread.bookHomeSpread !== undefined && (
+                          <span className={`cbb-vvm-delta ${fg.spread.edgePts >= 2.0 ? "edge" : ""}`}>
+                            {fg.spread.edgePts.toFixed(1)} pt edge
+                          </span>
+                        )}
+                      </div>
+                      <div className="cbb-vvm-row">
+                        <div className="cbb-vvm-col">
+                          <span className="cbb-vvm-lbl">Vegas ({g.provider})</span>
+                          <strong>
+                            {fg.spread.bookHomeSpread !== null && fg.spread.bookHomeSpread !== undefined
+                              ? `${home.abbrev} ${fmtSpread(fg.spread.bookHomeSpread)}`
+                              : "Pending"}
+                          </strong>
+                        </div>
+                        <span className="cbb-vvm-vs">vs</span>
+                        <div className="cbb-vvm-col cbb-vvm-col-right">
+                          <span className="cbb-vvm-lbl">Our Model</span>
+                          <strong className="cbb-vvm-model-val">
+                            {home.abbrev} {fmtSpread(-fg.projMargin)}
+                          </strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="cbb-vvm-box">
+                      <div className="cbb-vvm-head">
+                        <span>O/U TOTAL · VEGAS vs MODEL</span>
+                        {fg.total.bookTotal !== null && fg.total.bookTotal !== undefined && (
+                          <span className={`cbb-vvm-delta ${fg.total.edgePts >= 2.5 ? "edge" : ""}`}>
+                            {fg.projTotal >= fg.total.bookTotal ? "+" : ""}
+                            {(fg.projTotal - fg.total.bookTotal).toFixed(1)} ({fg.total.pickSide})
+                          </span>
+                        )}
+                      </div>
+                      <div className="cbb-vvm-row">
+                        <div className="cbb-vvm-col">
+                          <span className="cbb-vvm-lbl">Vegas ({g.provider})</span>
+                          <strong>
+                            {fg.total.bookTotal !== null && fg.total.bookTotal !== undefined
+                              ? fg.total.bookTotal.toFixed(1)
+                              : "Pending"}
+                          </strong>
+                        </div>
+                        <span className="cbb-vvm-vs">vs</span>
+                        <div className="cbb-vvm-col cbb-vvm-col-right">
+                          <span className="cbb-vvm-lbl">Our Model</span>
+                          <strong className="cbb-vvm-model-val">{fg.projTotal.toFixed(1)}</strong>
+                        </div>
                       </div>
                     </div>
                   </div>

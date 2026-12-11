@@ -11415,6 +11415,279 @@ html[data-theme="dark"] .cbb-os-card .details-toggle-btn:hover {
   background: rgba(56, 189, 248, 0.12);
 }
 
+/* ========================================================================== */
+/*    CBB PARLAY PIECES, ML ODDS UNDER LOGOS & VEGAS vs MODEL COMPARISON      */
+/* ========================================================================== */
+
+.cbb-parlay-pieces-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 3px solid #10b981;
+}
+
+.cbb-pp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cbb-pp-rule-badge {
+  font-size: 11px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #059669;
+  white-space: nowrap;
+}
+
+.cbb-pp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.cbb-pp-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.07), rgba(14, 165, 233, 0.03));
+}
+
+.cbb-pp-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cbb-pp-logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.cbb-pp-logo-fallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--bg-subtle, #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cbb-pp-info {
+  min-width: 0;
+}
+
+.cbb-pp-pick {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.cbb-pp-matchup {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cbb-pp-prpg {
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cbb-pp-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cbb-pp-prob-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+  line-height: 1.1;
+}
+
+.cbb-pp-prob-badge strong {
+  font-size: 13px;
+  font-weight: 900;
+  font-family: var(--font-mono);
+}
+
+.cbb-pp-prob-badge span {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Vegas ML Odds Pill directly under Team Logos (NHL-style centered header) */
+.cbb-nhl-matchup-row {
+  padding-bottom: 4px;
+}
+
+.cbb-ml-under-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-subtle, #f1f5f9);
+  border: 1px solid var(--border-light);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-primary);
+}
+
+.cbb-ml-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+/* Compact Vegas vs Model (Spread & O/U) Comparison Bar */
+.cbb-vegas-vs-model {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cbb-vvm-box {
+  border-radius: 11px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle, #f8fafc);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cbb-vvm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.cbb-vvm-delta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.cbb-vvm-delta.edge {
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+}
+
+.cbb-vvm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cbb-vvm-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cbb-vvm-col-right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.cbb-vvm-lbl {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.cbb-vvm-col strong {
+  font-size: 13.5px;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.cbb-vvm-model-val {
+  color: #0284c7 !important;
+}
+
+.cbb-vvm-vs {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* Dark Mode Overrides */
+html[data-theme="dark"] .cbb-pp-rule-badge,
+html[data-theme="dark"] .cbb-pp-prob-badge,
+html[data-theme="dark"] .cbb-vvm-delta.edge {
+  color: #34d399;
+}
+
+html[data-theme="dark"] .cbb-pp-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.11), rgba(15, 23, 42, 0.9));
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+html[data-theme="dark"] .cbb-ml-under-logo,
+html[data-theme="dark"] .cbb-vvm-box {
+  background: #101728;
+  border-color: #23304d;
+}
+
+html[data-theme="dark"] .cbb-vvm-model-val {
+  color: #38bdf8 !important;
+}
+
+@media (max-width: 640px) {
+  .cbb-vegas-vs-model {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 
 
