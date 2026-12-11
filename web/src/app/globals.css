@@ -11093,6 +11093,328 @@ html[data-theme="dark"] .cbb-conf-select {
   }
 }
 
+/* ========================================================================== */
+/*     CBB DRESSED-UP DATE CARDS, STYLED RULES BUTTON, PILLS & 1H DROPDOWN    */
+/* ========================================================================== */
+
+.cbb-date-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.cbb-date-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.cbb-date-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(2, 132, 199, 0.55);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.12);
+}
+
+.cbb-date-card.active {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 60%, #0f172a 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.30);
+}
+
+.cbb-dc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cbb-date-card.is-today .cbb-dc-kicker {
+  color: #0284c7;
+}
+
+.cbb-date-card.is-yday .cbb-dc-kicker {
+  color: #059669;
+}
+
+.cbb-date-card.active .cbb-dc-kicker {
+  color: #bae6fd;
+}
+
+.cbb-dc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+}
+
+.cbb-dc-main {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cbb-dc-date {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.cbb-dc-count {
+  font-size: 11px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--text-secondary);
+}
+
+.cbb-date-card.active .cbb-dc-count {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.cbb-search-input {
+  flex: 1;
+  min-width: 200px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cbb-search-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+}
+
+.cbb-rules-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle, #f1f5f9);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cbb-rules-toggle-btn:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+}
+
+.cbb-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cbb-pill-btn:hover {
+  border-color: rgba(2, 132, 199, 0.55);
+  color: var(--text-primary);
+}
+
+.cbb-pill-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  border-color: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+}
+
+.cbb-os-venue-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 1st Half (1H) Dropdown Section */
+.cbb-h1-drawer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+  background: rgba(14, 165, 233, 0.05);
+}
+
+.cbb-h1-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cbb-h1-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.cbb-h1-meta-chips span {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+}
+
+.cbb-h1-meta-chips b {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+/* Dark Mode Overrides for Dressed-Up Date Cards, Pills & 1H Box */
+html[data-theme="dark"] .cbb-date-card {
+  background: #10192b;
+  border-color: #233252;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .cbb-date-card.is-today .cbb-dc-kicker {
+  color: #38bdf8;
+}
+
+html[data-theme="dark"] .cbb-date-card.is-yday .cbb-dc-kicker {
+  color: #34d399;
+}
+
+html[data-theme="dark"] .cbb-dc-count {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .cbb-date-card.active {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0b162d 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .cbb-search-input,
+html[data-theme="dark"] .cbb-rules-toggle-btn,
+html[data-theme="dark"] .cbb-pill-btn {
+  background: #111a2e;
+  border-color: #24314f;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .cbb-rules-toggle-btn:hover {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"] .cbb-h1-drawer-box {
+  background: rgba(14, 165, 233, 0.08);
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+html[data-theme="dark"] .cbb-h1-meta-chips span {
+  background: #0b1120;
+  border-color: #24314f;
+}
+
+@media (max-width: 720px) {
+  .cbb-date-bar {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cbb-date-card {
+    flex: 0 0 auto;
+    min-width: 142px;
+  }
+}
+
+.cbb-os-card .card-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.cbb-os-card .details-toggle-btn {
+  flex: 1;
+  min-width: 190px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle, #f1f5f9);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.cbb-os-card .details-toggle-btn:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+}
+
+html[data-theme="dark"] .cbb-os-card .details-toggle-btn {
+  background: #111a2e;
+  border-color: #24314f;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .cbb-os-card .details-toggle-btn:hover {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.12);
+}
+
 
 
 

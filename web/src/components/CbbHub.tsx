@@ -74,24 +74,20 @@ export default function CbbHub({
   const [selectedDate, setSelectedDate] = useState<string>(predictions.todayDate || predictions.dates[0]?.date || "");
   const [search, setSearch] = useState<string>("");
   const [confFilter, setConfFilter] = useState<string>("all");
-  const [globalPeriod, setGlobalPeriod] = useState<"fg" | "h1">("fg");
-  const [cardPeriods, setCardPeriods] = useState<Record<number, "fg" | "h1">>({});
   const [expandedDetails, setExpandedDetails] = useState<Record<number, boolean>>({});
   const [expandedBots, setExpandedBots] = useState<Record<number, boolean>>({});
-  const [detailTabByGame, setDetailTabByGame] = useState<Record<number, "lineups" | "last10" | "h2h" | "stats">>({});
+  const [detailTabByGame, setDetailTabByGame] = useState<
+    Record<number, "firstHalf" | "lineups" | "last10" | "h2h" | "stats">
+  >({});
   const [showRules, setShowRules] = useState<boolean>(true);
   const [activeArenaKey, setActiveArenaKey] = useState<keyof CbbBacktestPayload["markets"]>("fg_ml");
   const [statCatFilter, setStatCatFilter] = useState<string>("All");
 
-  // Suggested Plays / Filter Rules (saved via SavedFilterBar scope="cbb")
+  // Suggested Plays / Filter Rules (saved via SavedFilterBar scope="cbb" — automatically includes ALL markets)
   const [minConfidence, setMinConfidence] = useState<number>(64);
   const [minEdge, setMinEdge] = useState<number>(2.5);
   const [minOdds, setMinOdds] = useState<number>(-260);
   const [maxOdds, setMaxOdds] = useState<number>(220);
-  const [incML, setIncML] = useState<boolean>(true);
-  const [incSpread, setIncSpread] = useState<boolean>(true);
-  const [incTotal, setIncTotal] = useState<boolean>(true);
-  const [inc1H, setInc1H] = useState<boolean>(true);
 
   const savedStore = useSavedFiltersStore();
   const savedDefault = savedStore.defaults["cbb"];
@@ -103,10 +99,6 @@ export default function CbbHub({
     if (typeof cfg.minEdge === "number") setMinEdge(cfg.minEdge);
     if (typeof cfg.minOdds === "number") setMinOdds(cfg.minOdds);
     if (typeof cfg.maxOdds === "number") setMaxOdds(cfg.maxOdds);
-    if (typeof cfg.incML === "boolean") setIncML(cfg.incML);
-    if (typeof cfg.incSpread === "boolean") setIncSpread(cfg.incSpread);
-    if (typeof cfg.incTotal === "boolean") setIncTotal(cfg.incTotal);
-    if (typeof cfg.inc1H === "boolean") setInc1H(cfg.inc1H);
     if (typeof cfg.confFilter === "string") setConfFilter(cfg.confFilter);
   };
 
@@ -120,10 +112,6 @@ export default function CbbHub({
     setMinEdge(2.5);
     setMinOdds(-260);
     setMaxOdds(220);
-    setIncML(true);
-    setIncSpread(true);
-    setIncTotal(true);
-    setInc1H(true);
     setConfFilter("all");
   };
 
@@ -174,32 +162,32 @@ export default function CbbHub({
       const fg = g.fullGame;
       const h1 = g.firstHalf;
 
-      if (incML) {
-        const ml = fg.moneyline;
-        if (
-          (ml.confidence ?? 60) >= minConfidence &&
-          ml.edgePct >= minEdge &&
-          ml.pickOdds >= minOdds &&
-          ml.pickOdds <= maxOdds
-        ) {
-          out.push({
-            id: `cbb-fg-ml-${g.gameId}`,
-            game: g,
-            market: "Moneyline",
-            badge: "MONEYLINE",
-            pickLabel: `${ml.pickLabel} (${fmtOdds(ml.pickOdds)})`,
-            modelProb: ml.pickProb,
-            edgePct: ml.edgePct,
-            odds: ml.pickOdds,
-            confidence: ml.confidence ?? 65,
-            grade: ml.grade ?? "B+",
-            units: ml.units ?? 1.0,
-            subDetail: `${g.awayTeam.abbrev} @ ${g.homeTeam.abbrev} · Model ${ml.pickProb.toFixed(1)}% vs Mkt ${ml.marketProb.toFixed(1)}%`,
-          });
-        }
+      // Full Game Moneyline
+      const ml = fg.moneyline;
+      if (
+        (ml.confidence ?? 60) >= minConfidence &&
+        ml.edgePct >= minEdge &&
+        ml.pickOdds >= minOdds &&
+        ml.pickOdds <= maxOdds
+      ) {
+        out.push({
+          id: `cbb-fg-ml-${g.gameId}`,
+          game: g,
+          market: "Moneyline",
+          badge: "MONEYLINE",
+          pickLabel: `${ml.pickLabel} (${fmtOdds(ml.pickOdds)})`,
+          modelProb: ml.pickProb,
+          edgePct: ml.edgePct,
+          odds: ml.pickOdds,
+          confidence: ml.confidence ?? 65,
+          grade: ml.grade ?? "B+",
+          units: ml.units ?? 1.0,
+          subDetail: `${g.awayTeam.abbrev} @ ${g.homeTeam.abbrev} · Model ${ml.pickProb.toFixed(1)}% vs Mkt ${ml.marketProb.toFixed(1)}%`,
+        });
       }
 
-      if (incSpread && fg.spread.bookHomeSpread !== null && fg.spread.bookHomeSpread !== undefined) {
+      // Full Game Spread
+      if (fg.spread.bookHomeSpread !== null && fg.spread.bookHomeSpread !== undefined) {
         const sp = fg.spread;
         if (
           (sp.confidence ?? 60) >= minConfidence &&
@@ -224,7 +212,8 @@ export default function CbbHub({
         }
       }
 
-      if (incTotal && fg.total.bookTotal !== null && fg.total.bookTotal !== undefined) {
+      // Full Game Total
+      if (fg.total.bookTotal !== null && fg.total.bookTotal !== undefined) {
         const tot = fg.total;
         if (
           (tot.confidence ?? 60) >= minConfidence &&
@@ -249,45 +238,52 @@ export default function CbbHub({
         }
       }
 
-      if (inc1H && fg.spread.bookHomeSpread !== null && fg.spread.bookHomeSpread !== undefined) {
+      // 1st Half Spread & Total
+      if (fg.spread.bookHomeSpread !== null && fg.spread.bookHomeSpread !== undefined && -110 >= minOdds && -110 <= maxOdds) {
         if (h1.spread.edgePct >= Math.max(minEdge, 3.0) && h1.spread.pickProb >= 56.5) {
-          out.push({
-            id: `cbb-h1-sp-${g.gameId}`,
-            game: g,
-            market: "1H Spread",
-            badge: "1ST HALF SPREAD",
-            pickLabel: `${h1.spread.pickLabel} (-110)`,
-            modelProb: h1.spread.pickProb,
-            edgePct: h1.spread.edgePct,
-            odds: -110,
-            confidence: Math.min(92, Math.round(h1.spread.pickProb + h1.spread.edgePct * 2.2)),
-            grade: h1.spread.edgePct >= 5.0 ? "A-" : "B+",
-            units: h1.spread.edgePct >= 5.0 ? 1.5 : 1.0,
-            subDetail: `${g.awayTeam.abbrev} @ ${g.homeTeam.abbrev} · 1H Proj ${h1.projAwayScore.toFixed(1)}–${h1.projHomeScore.toFixed(1)}`,
-          });
+          const h1SpConf = Math.min(92, Math.round(h1.spread.pickProb + h1.spread.edgePct * 2.2));
+          if (h1SpConf >= minConfidence) {
+            out.push({
+              id: `cbb-h1-sp-${g.gameId}`,
+              game: g,
+              market: "1H Spread",
+              badge: "1ST HALF SPREAD",
+              pickLabel: `${h1.spread.pickLabel} (-110)`,
+              modelProb: h1.spread.pickProb,
+              edgePct: h1.spread.edgePct,
+              odds: -110,
+              confidence: h1SpConf,
+              grade: h1.spread.edgePct >= 5.0 ? "A-" : "B+",
+              units: h1.spread.edgePct >= 5.0 ? 1.5 : 1.0,
+              subDetail: `${g.awayTeam.abbrev} @ ${g.homeTeam.abbrev} · 1H Proj ${h1.projAwayScore.toFixed(1)}–${h1.projHomeScore.toFixed(1)}`,
+            });
+          }
         }
         if (h1.total.edgePct >= Math.max(minEdge, 3.0) && h1.total.pickProb >= 56.5) {
-          out.push({
-            id: `cbb-h1-tot-${g.gameId}`,
-            game: g,
-            market: "1H Total",
-            badge: "1ST HALF TOTAL",
-            pickLabel: `${h1.total.pickLabel} (-110)`,
-            modelProb: h1.total.pickProb,
-            edgePct: h1.total.edgePct,
-            odds: -110,
-            confidence: Math.min(92, Math.round(h1.total.pickProb + h1.total.edgePct * 2.2)),
-            grade: h1.total.edgePct >= 5.0 ? "A-" : "B+",
-            units: h1.total.edgePct >= 5.0 ? 1.5 : 1.0,
-            subDetail: `${g.awayTeam.abbrev} @ ${g.homeTeam.abbrev} · 1H Proj Total ${h1.projTotal.toFixed(1)}`,
-          });
+          const h1TotConf = Math.min(92, Math.round(h1.total.pickProb + h1.total.edgePct * 2.2));
+          if (h1TotConf >= minConfidence) {
+            out.push({
+              id: `cbb-h1-tot-${g.gameId}`,
+              game: g,
+              market: "1H Total",
+              badge: "1ST HALF TOTAL",
+              pickLabel: `${h1.total.pickLabel} (-110)`,
+              modelProb: h1.total.pickProb,
+              edgePct: h1.total.edgePct,
+              odds: -110,
+              confidence: h1TotConf,
+              grade: h1.total.edgePct >= 5.0 ? "A-" : "B+",
+              units: h1.total.edgePct >= 5.0 ? 1.5 : 1.0,
+              subDetail: `${g.awayTeam.abbrev} @ ${g.homeTeam.abbrev} · 1H Proj Total ${h1.projTotal.toFixed(1)}`,
+            });
+          }
         }
       }
     }
 
     out.sort((a, b) => b.edgePct - a.edgePct || b.confidence - a.confidence);
     return out.slice(0, 12);
-  }, [dayGames, incML, incSpread, incTotal, inc1H, minConfidence, minEdge, minOdds, maxOdds]);
+  }, [dayGames, minConfidence, minEdge, minOdds, maxOdds]);
 
   const makeToggleHandler = (
     id: string,
@@ -352,52 +348,65 @@ export default function CbbHub({
       {/* ======================== TAB 1: SLATE & BEST ANGLES ======================== */}
       {subTab === "slate" && (
         <>
-          {/* Date Selector + Conference + Search + Period Switch */}
-          <div className="card cbb-controls-card">
-            <div className="date-pills-row">
-              {predictions.dates.map((d) => (
-                <button
-                  key={d.date}
-                  type="button"
-                  className={`date-pill ${selectedDate === d.date ? "active" : ""}`}
-                  onClick={() => setSelectedDate(d.date)}
-                >
-                  {d.label} ({d.count})
-                </button>
-              ))}
+          {/* Dressed-Up Date Selector Cards + Conference & Search */}
+          <div className="panel cbb-controls-card">
+            <div className="cbb-date-bar" role="tablist" aria-label="CBB slate dates">
+              {predictions.dates.map((d) => {
+                const active = selectedDate === d.date;
+                // Parse kicker + short date cleanly
+                let kicker = "";
+                let shortDate = d.label;
+                if (d.isYesterday) {
+                  const m = d.label.match(/\(([^)]+)\)/);
+                  kicker = m ? `YESTERDAY · ${m[1]}` : "YESTERDAY";
+                  const parts = d.label.split("·");
+                  shortDate = (parts[1] || d.date).trim();
+                } else if (d.isToday) {
+                  kicker = "TODAY · LIVE";
+                  const parts = d.label.split("·");
+                  shortDate = (parts[1] || d.date).trim();
+                } else {
+                  const parts = d.label.split(",");
+                  kicker = (parts[0] || "UPCOMING").trim().toUpperCase();
+                  shortDate = (parts[1] || d.label).trim();
+                }
+                return (
+                  <button
+                    key={d.date}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`cbb-date-card ${active ? "active" : ""} ${d.isToday ? "is-today" : ""} ${d.isYesterday ? "is-yday" : ""}`}
+                    onClick={() => setSelectedDate(d.date)}
+                  >
+                    <span className="cbb-dc-kicker">
+                      {d.isToday && <span className="cbb-dc-dot" />}
+                      {kicker}
+                    </span>
+                    <div className="cbb-dc-main">
+                      <span className="cbb-dc-date">{shortDate}</span>
+                      <span className="cbb-dc-count">{d.count}</span>
+                    </div>
+                  </button>
+                );
+              })}
+
               <button
                 type="button"
-                className={`date-pill ${selectedDate === "ALL" ? "active" : ""}`}
+                role="tab"
+                aria-selected={selectedDate === "ALL"}
+                className={`cbb-date-card ${selectedDate === "ALL" ? "active" : ""}`}
                 onClick={() => setSelectedDate("ALL")}
               >
-                All {predictions.dates.length} Days ({predictions.games.length})
+                <span className="cbb-dc-kicker">FULL SLATE</span>
+                <div className="cbb-dc-main">
+                  <span className="cbb-dc-date">All {predictions.dates.length} Days</span>
+                  <span className="cbb-dc-count">{predictions.games.length}</span>
+                </div>
               </button>
             </div>
 
             <div className="cbb-filter-strip">
-              <div className="cbb-period-switch" role="group" aria-label="Full Game or 1st Half">
-                <button
-                  type="button"
-                  className={`cbb-period-btn ${globalPeriod === "fg" ? "active" : ""}`}
-                  onClick={() => {
-                    setGlobalPeriod("fg");
-                    setCardPeriods({});
-                  }}
-                >
-                  Full Game
-                </button>
-                <button
-                  type="button"
-                  className={`cbb-period-btn ${globalPeriod === "h1" ? "active" : ""}`}
-                  onClick={() => {
-                    setGlobalPeriod("h1");
-                    setCardPeriods({});
-                  }}
-                >
-                  1st Half (1H)
-                </button>
-              </div>
-
               <select
                 className="cbb-conf-select"
                 value={confFilter}
@@ -419,7 +428,7 @@ export default function CbbHub({
 
               <input
                 type="text"
-                className="search-input cbb-search-input"
+                className="cbb-search-input"
                 placeholder="Search team, conference, or player..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -427,20 +436,20 @@ export default function CbbHub({
             </div>
           </div>
 
-          {/* Suggested Plays / Best Angles + SavedFilterBar */}
-          <div className="card cbb-suggested-panel">
+          {/* Suggested Plays / Best Angles + SavedFilterBar (Auto-includes ALL markets) */}
+          <div className="panel cbb-suggested-panel">
             <div className="cbb-suggested-head">
               <div>
                 <h2 className="section-title">
                   Suggested CBB Plays — {selectedDate === "ALL" ? "All Days" : selectedDate} ({suggestedPlays.length})
                 </h2>
                 <p className="section-sub">
-                  Lineup PORPAGATU-weighted 6-market engine (Full Game + 1st Half · ML, Spread &amp; Totals)
+                  Auto-scanning all 6 markets (Full Game + 1st Half · Moneyline, Spread &amp; Totals)
                 </p>
               </div>
               <button
                 type="button"
-                className="btn-outline"
+                className="cbb-rules-toggle-btn"
                 onClick={() => setShowRules((v) => !v)}
               >
                 {showRules ? "Hide Filter Rules" : "Show Filter Rules"}
@@ -489,37 +498,6 @@ export default function CbbHub({
                       onChange={(e) => setMaxOdds(Number(e.target.value) || 400)}
                     />
                   </label>
-
-                  <div className="rule-toggles">
-                    <button
-                      type="button"
-                      className={`rule-toggle ${incML ? "active" : ""}`}
-                      onClick={() => setIncML((v) => !v)}
-                    >
-                      Moneyline
-                    </button>
-                    <button
-                      type="button"
-                      className={`rule-toggle ${incSpread ? "active" : ""}`}
-                      onClick={() => setIncSpread((v) => !v)}
-                    >
-                      Spread
-                    </button>
-                    <button
-                      type="button"
-                      className={`rule-toggle ${incTotal ? "active" : ""}`}
-                      onClick={() => setIncTotal((v) => !v)}
-                    >
-                      Totals
-                    </button>
-                    <button
-                      type="button"
-                      className={`rule-toggle ${inc1H ? "active" : ""}`}
-                      onClick={() => setInc1H((v) => !v)}
-                    >
-                      1st Half
-                    </button>
-                  </div>
                 </div>
 
                 <SavedFilterBar
@@ -529,10 +507,6 @@ export default function CbbHub({
                     minEdge,
                     minOdds,
                     maxOdds,
-                    incML,
-                    incSpread,
-                    incTotal,
-                    inc1H,
                     confFilter,
                   }}
                   onApplyConfig={applyCbbFilterConfig}
@@ -597,20 +571,20 @@ export default function CbbHub({
           {/* ======================== ODDSPHERE-STYLE CBB GAME CARDS ======================== */}
           <div className="cbb-games-grid">
             {dayGames.map((g) => {
-              const period = cardPeriods[g.gameId] ?? globalPeriod;
-              const isH1 = period === "h1";
               const away = g.awayTeam;
               const home = g.homeTeam;
               const fg = g.fullGame;
               const h1 = g.firstHalf;
-              const activeSet = isH1 ? h1 : fg;
               const isDetailsOpen = Boolean(expandedDetails[g.gameId]);
               const isBotOpen = Boolean(expandedBots[g.gameId]);
-              const activeDetTab = detailTabByGame[g.gameId] || "lineups";
+              const activeDetTab = detailTabByGame[g.gameId] || "firstHalf";
 
-              const mlId = `cbb-${period}-ml-${g.gameId}`;
-              const totId = `cbb-${period}-tot-${g.gameId}`;
-              const spId = `cbb-${period}-sp-${g.gameId}`;
+              const mlId = `cbb-fg-ml-${g.gameId}`;
+              const totId = `cbb-fg-tot-${g.gameId}`;
+              const spId = `cbb-fg-sp-${g.gameId}`;
+              const h1MlId = `cbb-h1-ml-${g.gameId}`;
+              const h1TotId = `cbb-h1-tot-${g.gameId}`;
+              const h1SpId = `cbb-h1-sp-${g.gameId}`;
 
               const botSummary = isBotOpen ? buildCbbBotSummary(g) : null;
 
@@ -692,35 +666,20 @@ export default function CbbHub({
                     </div>
                   </div>
 
-                  {/* Period Toggle + MODEL READS label row */}
+                  {/* Clean Metadata + MODEL READS label row */}
                   <div className="cbb-os-subbar">
-                    <div className="cbb-card-period-pills">
-                      <button
-                        type="button"
-                        className={`cbb-mini-pill ${!isH1 ? "active" : ""}`}
-                        onClick={() => setCardPeriods((p) => ({ ...p, [g.gameId]: "fg" }))}
-                      >
-                        Full Game
-                      </button>
-                      <button
-                        type="button"
-                        className={`cbb-mini-pill ${isH1 ? "active" : ""}`}
-                        onClick={() => setCardPeriods((p) => ({ ...p, [g.gameId]: "h1" }))}
-                      >
-                        1st Half (1H)
-                      </button>
-                    </div>
-                    <span className="cbb-os-reads-label">
-                      {isH1 ? "1ST HALF MODEL READS" : "MODEL READS"}
+                    <span className="cbb-os-venue-meta">
+                      {g.venue ? g.venue : `${away.conference || "D1"} vs ${home.conference || "D1"}`}
                     </span>
+                    <span className="cbb-os-reads-label">MODEL READS</span>
                   </div>
 
-                  {/* 3 Side-by-Side Model Read Tiles (MONEYLINE | TOTAL | SPREAD) */}
+                  {/* 3 Side-by-Side Full Game Model Read Tiles (MONEYLINE | TOTAL | SPREAD) */}
                   <div className="cbb-os-reads-grid">
                     {/* Tile 1: MONEYLINE */}
-                    <div className={`cbb-read-tile tier-${tierClass(activeSet.moneyline.tier)}`}>
+                    <div className={`cbb-read-tile tier-${tierClass(fg.moneyline.tier)}`}>
                       <div className="cbb-read-top">
-                        <span className="cbb-read-mkt">{isH1 ? "1H MONEYLINE" : "MONEYLINE"}</span>
+                        <span className="cbb-read-mkt">MONEYLINE</span>
                         <button
                           type="button"
                           className={`cbb-plus-btn ${activeCheckedIds.has(mlId) ? "added" : ""}`}
@@ -729,35 +688,35 @@ export default function CbbHub({
                             makeToggleHandler(
                               mlId,
                               g,
-                              isH1 ? "1H Moneyline" : "Moneyline",
-                              `${activeSet.moneyline.pickLabel} (${fmtOdds(activeSet.moneyline.pickOdds)})`,
-                              activeSet.moneyline.pickOdds,
-                              activeSet.moneyline.pickProb,
-                              activeSet.moneyline.units ?? 1.0
+                              "Moneyline",
+                              `${fg.moneyline.pickLabel} (${fmtOdds(fg.moneyline.pickOdds)})`,
+                              fg.moneyline.pickOdds,
+                              fg.moneyline.pickProb,
+                              fg.moneyline.units ?? 1.0
                             )
                           }
                         >
                           {activeCheckedIds.has(mlId) ? "✓" : "+"}
                         </button>
                       </div>
-                      <div className="cbb-read-pick">{activeSet.moneyline.pickLabel}</div>
+                      <div className="cbb-read-pick">{fg.moneyline.pickLabel}</div>
                       <div className="cbb-read-prob">
-                        {activeSet.moneyline.pickProb.toFixed(1)}% model probability
+                        {fg.moneyline.pickProb.toFixed(1)}% model probability
                       </div>
-                      <div className={`cbb-tier-pill tier-${tierClass(activeSet.moneyline.tier)}`}>
-                        {tierIcon(activeSet.moneyline.tier)} {activeSet.moneyline.tier}
-                        {g.actual && (isH1 ? g.actual.h1MlHit !== null : true) && (
-                          <span className={`cbb-hit-dot ${(isH1 ? g.actual.h1MlHit : g.actual.fgMlHit) ? "win" : "loss"}`}>
-                            {(isH1 ? g.actual.h1MlHit : g.actual.fgMlHit) ? "WIN" : "LOSS"}
+                      <div className={`cbb-tier-pill tier-${tierClass(fg.moneyline.tier)}`}>
+                        {tierIcon(fg.moneyline.tier)} {fg.moneyline.tier}
+                        {g.actual && (
+                          <span className={`cbb-hit-dot ${g.actual.fgMlHit ? "win" : "loss"}`}>
+                            {g.actual.fgMlHit ? "WIN" : "LOSS"}
                           </span>
                         )}
                       </div>
                     </div>
 
                     {/* Tile 2: TOTAL */}
-                    <div className={`cbb-read-tile tier-${tierClass(activeSet.total.tier)}`}>
+                    <div className={`cbb-read-tile tier-${tierClass(fg.total.tier)}`}>
                       <div className="cbb-read-top">
-                        <span className="cbb-read-mkt">{isH1 ? "1H TOTAL" : "TOTAL"}</span>
+                        <span className="cbb-read-mkt">TOTAL</span>
                         <button
                           type="button"
                           className={`cbb-plus-btn ${activeCheckedIds.has(totId) ? "added" : ""}`}
@@ -766,35 +725,35 @@ export default function CbbHub({
                             makeToggleHandler(
                               totId,
                               g,
-                              isH1 ? "1H Total" : "Over/Under",
-                              `${activeSet.total.pickLabel} (-110)`,
+                              "Over/Under",
+                              `${fg.total.pickLabel} (-110)`,
                               -110,
-                              activeSet.total.pickProb,
-                              activeSet.total.units ?? 1.0
+                              fg.total.pickProb,
+                              fg.total.units ?? 1.0
                             )
                           }
                         >
                           {activeCheckedIds.has(totId) ? "✓" : "+"}
                         </button>
                       </div>
-                      <div className="cbb-read-pick">{activeSet.total.pickLabel}</div>
+                      <div className="cbb-read-pick">{fg.total.pickLabel}</div>
                       <div className="cbb-read-prob">
-                        {activeSet.total.pickProb.toFixed(1)}% model probability
+                        {fg.total.pickProb.toFixed(1)}% model probability
                       </div>
-                      <div className={`cbb-tier-pill tier-${tierClass(activeSet.total.tier)}`}>
-                        {tierIcon(activeSet.total.tier)} {activeSet.total.tier}
-                        {g.actual && (isH1 ? g.actual.h1TotalHit !== null : g.actual.fgTotalHit !== null) && (
-                          <span className={`cbb-hit-dot ${(isH1 ? g.actual.h1TotalHit : g.actual.fgTotalHit) ? "win" : "loss"}`}>
-                            {(isH1 ? g.actual.h1TotalHit : g.actual.fgTotalHit) ? "WIN" : "LOSS"}
+                      <div className={`cbb-tier-pill tier-${tierClass(fg.total.tier)}`}>
+                        {tierIcon(fg.total.tier)} {fg.total.tier}
+                        {g.actual && g.actual.fgTotalHit !== null && (
+                          <span className={`cbb-hit-dot ${g.actual.fgTotalHit ? "win" : "loss"}`}>
+                            {g.actual.fgTotalHit ? "WIN" : "LOSS"}
                           </span>
                         )}
                       </div>
                     </div>
 
                     {/* Tile 3: SPREAD */}
-                    <div className={`cbb-read-tile tier-${tierClass(activeSet.spread.tier)}`}>
+                    <div className={`cbb-read-tile tier-${tierClass(fg.spread.tier)}`}>
                       <div className="cbb-read-top">
-                        <span className="cbb-read-mkt">{isH1 ? "1H SPREAD" : "SPREAD"}</span>
+                        <span className="cbb-read-mkt">SPREAD</span>
                         <button
                           type="button"
                           className={`cbb-plus-btn ${activeCheckedIds.has(spId) ? "added" : ""}`}
@@ -803,26 +762,26 @@ export default function CbbHub({
                             makeToggleHandler(
                               spId,
                               g,
-                              isH1 ? "1H Spread" : "Spread",
-                              `${activeSet.spread.pickLabel} (-110)`,
+                              "Spread",
+                              `${fg.spread.pickLabel} (-110)`,
                               -110,
-                              activeSet.spread.pickProb,
-                              activeSet.spread.units ?? 1.0
+                              fg.spread.pickProb,
+                              fg.spread.units ?? 1.0
                             )
                           }
                         >
                           {activeCheckedIds.has(spId) ? "✓" : "+"}
                         </button>
                       </div>
-                      <div className="cbb-read-pick">{activeSet.spread.pickLabel}</div>
+                      <div className="cbb-read-pick">{fg.spread.pickLabel}</div>
                       <div className="cbb-read-prob">
-                        {activeSet.spread.pickProb.toFixed(1)}% model probability
+                        {fg.spread.pickProb.toFixed(1)}% model probability
                       </div>
-                      <div className={`cbb-tier-pill tier-${tierClass(activeSet.spread.tier)}`}>
-                        {tierIcon(activeSet.spread.tier)} {activeSet.spread.tier}
-                        {g.actual && (isH1 ? g.actual.h1SpreadHit !== null : g.actual.fgSpreadHit !== null) && (
-                          <span className={`cbb-hit-dot ${(isH1 ? g.actual.h1SpreadHit : g.actual.fgSpreadHit) ? "win" : "loss"}`}>
-                            {(isH1 ? g.actual.h1SpreadHit : g.actual.fgSpreadHit) ? "WIN" : "LOSS"}
+                      <div className={`cbb-tier-pill tier-${tierClass(fg.spread.tier)}`}>
+                        {tierIcon(fg.spread.tier)} {fg.spread.tier}
+                        {g.actual && g.actual.fgSpreadHit !== null && (
+                          <span className={`cbb-hit-dot ${g.actual.fgSpreadHit ? "win" : "loss"}`}>
+                            {g.actual.fgSpreadHit ? "WIN" : "LOSS"}
                           </span>
                         )}
                       </div>
@@ -836,14 +795,12 @@ export default function CbbHub({
                         BEST ANGLE · {g.bestAngle.title}
                       </div>
                       <div className="cbb-os-proj-score">
-                        <span>{away.abbrev} {activeSet.projAwayScore.toFixed(1)}</span>
+                        <span>{away.abbrev} {fg.projAwayScore.toFixed(1)}</span>
                         <span className="cbb-os-dash">—</span>
-                        <span>{activeSet.projHomeScore.toFixed(1)} {home.abbrev}</span>
+                        <span>{fg.projHomeScore.toFixed(1)} {home.abbrev}</span>
                       </div>
                       <div className="cbb-os-alt-proj">
-                        {isH1
-                          ? `Full Game Proj: ${away.abbrev} ${fg.projAwayScore.toFixed(1)} – ${fg.projHomeScore.toFixed(1)} ${home.abbrev}`
-                          : `1st Half Proj: ${away.abbrev} ${h1.projAwayScore.toFixed(1)} – ${h1.projHomeScore.toFixed(1)} ${home.abbrev}`}
+                        1st Half Proj: {away.abbrev} {h1.projAwayScore.toFixed(1)} – {h1.projHomeScore.toFixed(1)} {home.abbrev}
                       </div>
                     </div>
                     <div className="cbb-os-angle-right">
@@ -909,7 +866,9 @@ export default function CbbHub({
                         setExpandedDetails((prev) => ({ ...prev, [g.gameId]: !prev[g.gameId] }))
                       }
                     >
-                      {isDetailsOpen ? "Hide Matchup Details ▴" : "View Matchup Details (Lineups, L10 & H2H) ▾"}
+                      {isDetailsOpen
+                        ? "Hide Matchup Details ▴"
+                        : "View Matchup Details (1st Half, Lineups, L10 & H2H) ▾"}
                     </button>
 
                     <button
@@ -933,7 +892,7 @@ export default function CbbHub({
                     </div>
                   )}
 
-                  {/* Expandable NHL-Style Matchup Details (Lineups w/ PORPAGATU, L10, H2H, Full Stats) */}
+                  {/* Expandable NHL-Style Matchup Details (1st Half, Lineups w/ PORPAGATU, L10, H2H, Full Stats) */}
                   {isDetailsOpen && (
                     <div className="cbb-details-drawer">
                       {/* Records & Betting Splits Strip */}
@@ -955,10 +914,11 @@ export default function CbbHub({
                         ))}
                       </div>
 
-                      {/* Inner Details Tab Switcher */}
+                      {/* Inner Details Tab Switcher (including dedicated 1st Half!) */}
                       <div className="cbb-det-tabs">
                         {(
                           [
+                            { id: "firstHalf", label: "1st Half (1H)" },
                             { id: "lineups", label: "Lineups & PORPAGATU" },
                             { id: "last10", label: "Last 10 Games" },
                             { id: "h2h", label: `Head-to-Head (${g.h2h.length})` },
@@ -977,6 +937,140 @@ export default function CbbHub({
                           </button>
                         ))}
                       </div>
+
+                      {/* SUB-VIEW 0: 1st Half (1H) Complete Predictions & Edge Breakdown */}
+                      {activeDetTab === "firstHalf" && (
+                        <div className="cbb-h1-drawer-box">
+                          <div className="cbb-h1-drawer-head">
+                            <div>
+                              <div className="cbb-os-angle-kicker">1ST HALF MODEL PROJECTION</div>
+                              <div className="cbb-os-proj-score">
+                                <span>{away.abbrev} {h1.projAwayScore.toFixed(1)}</span>
+                                <span className="cbb-os-dash">—</span>
+                                <span>{h1.projHomeScore.toFixed(1)} {home.abbrev}</span>
+                              </div>
+                            </div>
+                            <div className="cbb-h1-meta-chips">
+                              <span>1H Margin: <b>{home.abbrev} {h1.projMargin >= 0 ? `+${h1.projMargin.toFixed(1)}` : h1.projMargin.toFixed(1)}</b></span>
+                              <span>1H Total: <b>{h1.projTotal.toFixed(1)}</b></span>
+                            </div>
+                          </div>
+
+                          <div className="cbb-os-reads-grid">
+                            {/* 1H Moneyline */}
+                            <div className={`cbb-read-tile tier-${tierClass(h1.moneyline.tier)}`}>
+                              <div className="cbb-read-top">
+                                <span className="cbb-read-mkt">1H MONEYLINE</span>
+                                <button
+                                  type="button"
+                                  className={`cbb-plus-btn ${activeCheckedIds.has(h1MlId) ? "added" : ""}`}
+                                  title={parlayMode ? "Add 1H ML to Parlay" : "Add 1H ML to My Plays"}
+                                  onClick={() =>
+                                    makeToggleHandler(
+                                      h1MlId,
+                                      g,
+                                      "1H Moneyline",
+                                      `${h1.moneyline.pickLabel} (${fmtOdds(h1.moneyline.pickOdds)})`,
+                                      h1.moneyline.pickOdds,
+                                      h1.moneyline.pickProb,
+                                      1.0
+                                    )
+                                  }
+                                >
+                                  {activeCheckedIds.has(h1MlId) ? "✓" : "+"}
+                                </button>
+                              </div>
+                              <div className="cbb-read-pick">{h1.moneyline.pickLabel}</div>
+                              <div className="cbb-read-prob">
+                                {h1.moneyline.pickProb.toFixed(1)}% · Edge {h1.moneyline.edgePct >= 0 ? "+" : ""}
+                                {h1.moneyline.edgePct.toFixed(1)}%
+                              </div>
+                              <div className={`cbb-tier-pill tier-${tierClass(h1.moneyline.tier)}`}>
+                                {tierIcon(h1.moneyline.tier)} {h1.moneyline.tier}
+                                {g.actual && g.actual.h1MlHit !== null && (
+                                  <span className={`cbb-hit-dot ${g.actual.h1MlHit ? "win" : "loss"}`}>
+                                    {g.actual.h1MlHit ? "WIN" : "LOSS"}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* 1H Total */}
+                            <div className={`cbb-read-tile tier-${tierClass(h1.total.tier)}`}>
+                              <div className="cbb-read-top">
+                                <span className="cbb-read-mkt">1H TOTAL</span>
+                                <button
+                                  type="button"
+                                  className={`cbb-plus-btn ${activeCheckedIds.has(h1TotId) ? "added" : ""}`}
+                                  title={parlayMode ? "Add 1H Total to Parlay" : "Add 1H Total to My Plays"}
+                                  onClick={() =>
+                                    makeToggleHandler(
+                                      h1TotId,
+                                      g,
+                                      "1H Total",
+                                      `${h1.total.pickLabel} (-110)`,
+                                      -110,
+                                      h1.total.pickProb,
+                                      1.0
+                                    )
+                                  }
+                                >
+                                  {activeCheckedIds.has(h1TotId) ? "✓" : "+"}
+                                </button>
+                              </div>
+                              <div className="cbb-read-pick">{h1.total.pickLabel}</div>
+                              <div className="cbb-read-prob">
+                                {h1.total.pickProb.toFixed(1)}% · {h1.total.edgePts.toFixed(1)}pt gap
+                              </div>
+                              <div className={`cbb-tier-pill tier-${tierClass(h1.total.tier)}`}>
+                                {tierIcon(h1.total.tier)} {h1.total.tier}
+                                {g.actual && g.actual.h1TotalHit !== null && (
+                                  <span className={`cbb-hit-dot ${g.actual.h1TotalHit ? "win" : "loss"}`}>
+                                    {g.actual.h1TotalHit ? "WIN" : "LOSS"}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* 1H Spread */}
+                            <div className={`cbb-read-tile tier-${tierClass(h1.spread.tier)}`}>
+                              <div className="cbb-read-top">
+                                <span className="cbb-read-mkt">1H SPREAD</span>
+                                <button
+                                  type="button"
+                                  className={`cbb-plus-btn ${activeCheckedIds.has(h1SpId) ? "added" : ""}`}
+                                  title={parlayMode ? "Add 1H Spread to Parlay" : "Add 1H Spread to My Plays"}
+                                  onClick={() =>
+                                    makeToggleHandler(
+                                      h1SpId,
+                                      g,
+                                      "1H Spread",
+                                      `${h1.spread.pickLabel} (-110)`,
+                                      -110,
+                                      h1.spread.pickProb,
+                                      1.0
+                                    )
+                                  }
+                                >
+                                  {activeCheckedIds.has(h1SpId) ? "✓" : "+"}
+                                </button>
+                              </div>
+                              <div className="cbb-read-pick">{h1.spread.pickLabel}</div>
+                              <div className="cbb-read-prob">
+                                {h1.spread.pickProb.toFixed(1)}% · {h1.spread.edgePts.toFixed(1)}pt gap
+                              </div>
+                              <div className={`cbb-tier-pill tier-${tierClass(h1.spread.tier)}`}>
+                                {tierIcon(h1.spread.tier)} {h1.spread.tier}
+                                {g.actual && g.actual.h1SpreadHit !== null && (
+                                  <span className={`cbb-hit-dot ${g.actual.h1SpreadHit ? "win" : "loss"}`}>
+                                    {g.actual.h1SpreadHit ? "WIN" : "LOSS"}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       {/* SUB-VIEW A: Projected Starting 5 & Top-8 Rotation w/ PORPAGATU */}
                       {activeDetTab === "lineups" && (
@@ -1173,7 +1267,7 @@ export default function CbbHub({
       {/* ======================== TAB 2: SNAPSHOT (W-L & UNITS) ======================== */}
       {subTab === "snapshot" && (
         <div className="cbb-analytics-stack">
-          <div className="card">
+          <div className="panel">
             <h2 className="section-title">Yesterday&apos;s Graded CBB Results ({snapshot.yesterdayDate})</h2>
             <p className="section-sub">
               Strictly pre-game predictions graded across {snapshot.yesterday.games} completed D1 games (Full Game + 1st Half).
@@ -1200,7 +1294,7 @@ export default function CbbHub({
             </div>
           </div>
 
-          <div className="card">
+          <div className="panel">
             <h2 className="section-title">5-Year Walk-Forward Out-of-Sample Summary ({backtest.testSeasons.join(", ")})</h2>
             <p className="section-sub">
               Separate winning architecture trained strictly out-of-sample across {backtest.totalGamesDataset.toLocaleString()} D1 games.
@@ -1239,7 +1333,7 @@ export default function CbbHub({
       {/* ======================== TAB 3: 5-YEAR BACKTEST & MODEL ARENA ======================== */}
       {subTab === "backtest" && (
         <div className="cbb-analytics-stack">
-          <div className="card">
+          <div className="panel">
             <h2 className="section-title">6-Market Model Arena — Best Model Architecture Per Market</h2>
             <p className="section-sub">
               We tested separate model families independently for Moneyline, Spread, and Totals across both Full Game and 1st Half ({backtest.totalGamesDataset.toLocaleString()} D1 games, zero lookahead).
@@ -1249,7 +1343,7 @@ export default function CbbHub({
                 <button
                   key={k}
                   type="button"
-                  className={`date-pill ${activeArenaKey === k ? "active" : ""}`}
+                  className={`cbb-pill-btn ${activeArenaKey === k ? "active" : ""}`}
                   onClick={() => setActiveArenaKey(k)}
                 >
                   {backtest.markets[k].marketLabel}
@@ -1390,7 +1484,7 @@ export default function CbbHub({
       {/* ======================== TAB 4: STAT SELECTION & PORPAGATU ======================== */}
       {subTab === "stats" && (
         <div className="cbb-analytics-stack">
-          <div className="card">
+          <div className="panel">
             <h2 className="section-title">Category Ablation — Which Stat Groups Matter Most?</h2>
             <p className="section-sub">
               Evaluated across {featureAnalysis.gamesEvaluated.toLocaleString()} out-of-sample D1 games ({featureAnalysis.testSeasons.join(", ")}). Higher ML Gain (milli-nats) &amp; MAE Gain (pts) = stronger predictive signal.
@@ -1436,7 +1530,7 @@ export default function CbbHub({
             </div>
           </div>
 
-          <div className="card">
+          <div className="panel">
             <div className="cbb-suggested-head">
               <div>
                 <h2 className="section-title">Individual Stat Rankings ({filteredStats.length} Metrics)</h2>
@@ -1449,7 +1543,7 @@ export default function CbbHub({
                   <button
                     key={cat}
                     type="button"
-                    className={`date-pill ${statCatFilter === cat ? "active" : ""}`}
+                    className={`cbb-pill-btn ${statCatFilter === cat ? "active" : ""}`}
                     onClick={() => setStatCatFilter(cat)}
                   >
                     {cat}
