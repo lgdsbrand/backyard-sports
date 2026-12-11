@@ -438,15 +438,24 @@ def main() -> None:
     )
 
     fetch_teams(force=args.force_history)
-    fetch_prior_players(PRIOR_PLAYER_SEASON, force=args.force_history)
 
     if not args.daily:
+        fetch_prior_players(PRIOR_PLAYER_SEASON, force=args.force_history)
         for yr in HISTORICAL_SEASONS:
             fetch_season_bundle(yr, force=args.force_history, is_current=False)
     else:
-        for yr in HISTORICAL_SEASONS:
-            if not (CACHE_DIR / f"season_{yr}" / "games.json").exists():
-                fetch_season_bundle(yr, force=False, is_current=False)
+        # Daily CI mode: only need prior season (2026) player PORPAG & adjusted ratings (2 calls!)
+        # instead of re-downloading 4 full historical seasons on fresh GitHub Actions runners.
+        prior_dir = CACHE_DIR / f"season_{CURRENT_SEASON - 1}"
+        prior_dir.mkdir(parents=True, exist_ok=True)
+        for fname, ep in [
+            ("player_season.json", f"/stats/player/season?season={CURRENT_SEASON - 1}"),
+            ("ratings_adjusted.json", f"/ratings/adjusted?season={CURRENT_SEASON - 1}"),
+        ]:
+            fp = prior_dir / fname
+            if not fp.exists():
+                save_json(fp, cbbd_get(ep))
+                print(f"  [saved prior] {fname}", flush=True)
 
     fetch_season_bundle(CURRENT_SEASON, force=True, is_current=True)
     fetch_espn_live_slate()

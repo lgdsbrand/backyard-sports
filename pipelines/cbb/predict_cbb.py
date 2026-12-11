@@ -153,37 +153,79 @@ def build_team_maps() -> tuple[dict[int, dict], dict[str, dict]]:
 
 
 def build_h2h_index() -> dict[tuple[int, int], list[dict]]:
-    """Index all completed H2H games across 2023-2027 (5 seasons)."""
+    """
+    Index completed H2H games across 2023-2027 (5 seasons).
+    Caches compact 2023-2026 historical H2H records in pipelines/cbb/artifacts/h2h_history.json
+    so fresh GitHub Actions --daily runs retain full 5-year H2H history without re-downloading 2023-2026.
+    """
+    hist_path = ART_DIR / "h2h_history.json"
+    hist_records: list[dict] = []
+    hist_seasons = [s for s in ALL_H2H_SEASONS if s < CURRENT_SEASON]
+    has_local_hist = all((CACHE_DIR / f"season_{s}" / "games.json").exists() for s in hist_seasons)
+
+    if has_local_hist:
+        for season in hist_seasons:
+            games = _load_json(CACHE_DIR / f"season_{season}" / "games.json")
+            for g in games:
+                if g.get("status") != "final":
+                    continue
+                hid, aid = g.get("homeTeamId"), g.get("awayTeamId")
+                hp, ap = g.get("homePoints"), g.get("awayPoints")
+                if hid is None or aid is None or hp is None or ap is None:
+                    continue
+                h_per = g.get("homePeriodPoints") or []
+                a_per = g.get("awayPeriodPoints") or []
+                h1_str = f"{h_per[0]}-{a_per[0]}" if (len(h_per) >= 2 and len(a_per) >= 2) else None
+                hist_records.append(
+                    {
+                        "date": str(g.get("startDate", ""))[:10],
+                        "season": f"{season - 1}-{str(season)[-2:]}",
+                        "homeTeamId": int(hid),
+                        "awayTeamId": int(aid),
+                        "homeTeam": g.get("homeTeam", ""),
+                        "awayTeam": g.get("awayTeam", ""),
+                        "homePoints": int(hp),
+                        "awayPoints": int(ap),
+                        "h1Score": h1_str,
+                        "neutralSite": bool(g.get("neutralSite", False)),
+                    }
+                )
+        with open(hist_path, "w", encoding="utf-8") as f:
+            json.dump(hist_records, f, separators=(",", ":"))
+    elif hist_path.exists():
+        hist_records = _load_json(hist_path)
+
+    # Merge current season completed games
+    curr_games = _load_json(CACHE_DIR / f"season_{CURRENT_SEASON}" / "games.json")
+    for g in curr_games:
+        if g.get("status") != "final":
+            continue
+        hid, aid = g.get("homeTeamId"), g.get("awayTeamId")
+        hp, ap = g.get("homePoints"), g.get("awayPoints")
+        if hid is None or aid is None or hp is None or ap is None:
+            continue
+        h_per = g.get("homePeriodPoints") or []
+        a_per = g.get("awayPeriodPoints") or []
+        h1_str = f"{h_per[0]}-{a_per[0]}" if (len(h_per) >= 2 and len(a_per) >= 2) else None
+        hist_records.append(
+            {
+                "date": str(g.get("startDate", ""))[:10],
+                "season": f"{CURRENT_SEASON - 1}-{str(CURRENT_SEASON)[-2:]}",
+                "homeTeamId": int(hid),
+                "awayTeamId": int(aid),
+                "homeTeam": g.get("homeTeam", ""),
+                "awayTeam": g.get("awayTeam", ""),
+                "homePoints": int(hp),
+                "awayPoints": int(ap),
+                "h1Score": h1_str,
+                "neutralSite": bool(g.get("neutralSite", False)),
+            }
+        )
+
     h2h: dict[tuple[int, int], list[dict]] = defaultdict(list)
-    for season in ALL_H2H_SEASONS:
-        games = _load_json(CACHE_DIR / f"season_{season}" / "games.json")
-        for g in games:
-            if g.get("status") != "final":
-                continue
-            hid = g.get("homeTeamId")
-            aid = g.get("awayTeamId")
-            hp = g.get("homePoints")
-            ap = g.get("awayPoints")
-            if hid is None or aid is None or hp is None or ap is None:
-                continue
-            key = (min(int(hid), int(aid)), max(int(hid), int(aid)))
-            h_per = g.get("homePeriodPoints") or []
-            a_per = g.get("awayPeriodPoints") or []
-            h1_str = f"{h_per[0]}-{a_per[0]}" if (len(h_per) >= 2 and len(a_per) >= 2) else None
-            h2h[key].append(
-                {
-                    "date": str(g.get("startDate", ""))[:10],
-                    "season": f"{season - 1}-{str(season)[-2:]}",
-                    "homeTeamId": int(hid),
-                    "awayTeamId": int(aid),
-                    "homeTeam": g.get("homeTeam", ""),
-                    "awayTeam": g.get("awayTeam", ""),
-                    "homePoints": int(hp),
-                    "awayPoints": int(ap),
-                    "h1Score": h1_str,
-                    "neutralSite": bool(g.get("neutralSite", False)),
-                }
-            )
+    for rec in hist_records:
+        key = (min(int(rec["homeTeamId"]), int(rec["awayTeamId"])), max(int(rec["homeTeamId"]), int(rec["awayTeamId"])))
+        h2h[key].append(rec)
     for k in h2h:
         h2h[k].sort(key=lambda x: x["date"], reverse=True)
     return h2h
