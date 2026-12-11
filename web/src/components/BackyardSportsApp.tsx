@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { User } from "@supabase/supabase-js";
 import AllSportsHub from "./AllSportsHub";
+import { AuthProfileModal } from "./AuthProfileModal";
 import DashboardClient, { type NhlTabId } from "./DashboardClient";
 import { MyPlaysModal, ParlayBuilderTray } from "./PlayTrackerAndSnapshot";
 import {
@@ -16,6 +18,15 @@ import {
 } from "@/lib/autoGrade";
 import type { ParlayLeg, TrackedPlay } from "@/lib/canvasCards";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
+import {
+  clearAllUserPlays,
+  deleteUserPlay,
+  fetchUserPlays,
+  fetchUserProfile,
+  getSupabaseClient,
+  upsertUserPlaysBulk,
+  upsertUserProfile,
+} from "@/lib/supabase";
 import type {
   BacktestPayload,
   FeatureAnalysisPayload,
@@ -66,6 +77,14 @@ export default function BackyardSportsApp({
     seq: 0,
   });
 
+  // Supabase Auth & Cloud Profile State
+  const [user, setUser] = useState<User | null>(null);
+  const [username, setUsername] = useState<string>("");
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "synced" | "error">("idle");
+  const unitSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hydratedUserIdRef = useRef<string | null>(null);
+
   // Persistent Dark / Light Mode Theme (SSR-safe via useSyncExternalStore)
   const theme: "light" | "dark" = useSyncExternalStore(
     (onStoreChange) => {
@@ -90,13 +109,20 @@ export default function BackyardSportsApp({
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
+  const setLocalTheme = (next: "light" | "dark") => {
     try {
       window.localStorage.setItem("backyard_theme", next);
       window.dispatchEvent(new Event("backyard-theme-change"));
     } catch {
       // ignore storage errors
+    }
+  };
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setLocalTheme(next);
+    if (user) {
+      void upsertUserProfile(user.id, { theme: next });
     }
   };
 
@@ -131,13 +157,29 @@ export default function BackyardSportsApp({
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   }, [unitInputStr]);
 
-  const handleUnitInputChange = (raw: string) => {
-    const cleaned = raw.replace(/[^0-9.]/g, "");
+  const setLocalUnitInput = (cleaned: string) => {
     try {
       window.localStorage.setItem("backyard_unit_input", cleaned);
       window.dispatchEvent(new Event("backyard-unit-change"));
     } catch {
       // ignore storage errors
+    }
+  };
+
+  const handleUnitInputChange = (raw: string) => {
+    const cleaned = raw.replace(/[^0-9.]/g, "");
+    setLocalUnitInput(cleaned);
+    if (user) {
+      if (unitSaveTimerRef.current) clearTimeout(unitSaveTimerRef.current);
+      const parsed = cleaned.trim() ? Number(cleaned) : null;
+      const numericUnit = parsed !== null && Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+      const uid = user.id;
+      unitSaveTimerRef.current = setTimeout(() => {
+        setSyncStatus("syncing");
+        void upsertUserProfile(uid, { unit_size: numericUnit }).then((ok) =>
+          setSyncStatus(ok ? "synced" : "error")
+        );
+      }, 600);
     }
   };
 
@@ -184,13 +226,122 @@ export default function BackyardSportsApp({
   const parlayLegIds = useMemo(() => new Set(parlayLegs.map((l) => l.id)), [parlayLegs]);
   const activeCheckedIds = parlayMode ? parlayLegIds : trackedIds;
 
-  const saveTrackedPlays = (next: TrackedPlay[]) => {
+  const saveTrackedPlaysLocal = (next: TrackedPlay[]) => {
     try {
       window.localStorage.setItem("backyard_tracked_plays", JSON.stringify(next));
       window.dispatchEvent(new Event("backyard-plays-change"));
     } catch {
       // ignore storage errors
     }
+  };
+
+  // Hydrate & sync user session from Supabase Auth
+  useEffect(() => {
+    const sb = getSupabaseClient();
+    if (!sb) return;
+
+    const hydrateUserAccount = async (u: User) => {
+      if (hydratedUserIdRef.current === u.id) return;
+      hydratedUserIdRef.current = u.id;
+      setSyncStatus("syncing");
+
+      try {
+        const [profile, cloudPlays] = await Promise.all([
+          fetchUserProfile(u.id),
+          fetchUserPlays(u.id),
+        ]);
+
+        const fallbackName =
+          (u.user_metadata?.username as string | undefined) ||
+          (u.user_metadata?.full_name as string | undefined) ||
+          u.email?.split("@")[0] ||
+          "Member";
+        setUsername(profile?.username || fallbackName);
+
+        // Sync Unit Size (cloud wins if present; else upload local guest value)
+        if (profile && profile.unit_size !== null && profile.unit_size > 0) {
+          setLocalUnitInput(String(profile.unit_size));
+        } else {
+          const localU = window.localStorage.getItem("backyard_unit_input") || "";
+          const parsedLocal = Number(localU);
+          if (localU && Number.isFinite(parsedLocal) && parsedLocal > 0) {
+            await upsertUserProfile(u.id, { unit_size: parsedLocal, username: fallbackName });
+          }
+        }
+
+        if (profile?.theme) {
+          setLocalTheme(profile.theme);
+        }
+
+        // Merge local guest plays + cloud plays cleanly without duplicates
+        let localGuestPlays: TrackedPlay[] = [];
+        try {
+          const raw =
+            window.localStorage.getItem("backyard_tracked_plays") ??
+            window.localStorage.getItem("nhlml_tracked_plays") ??
+            "[]";
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) localGuestPlays = parsed as TrackedPlay[];
+        } catch {
+          localGuestPlays = [];
+        }
+
+        const cloudMap = new Map<string, TrackedPlay>();
+        for (const cp of cloudPlays) cloudMap.set(cp.id, cp);
+
+        const guestOnly: TrackedPlay[] = [];
+        for (const lp of localGuestPlays) {
+          if (!cloudMap.has(lp.id)) {
+            guestOnly.push(lp);
+            cloudMap.set(lp.id, lp);
+          }
+        }
+
+        if (guestOnly.length > 0) {
+          await upsertUserPlaysBulk(u.id, guestOnly);
+        }
+
+        const merged = Array.from(cloudMap.values()).sort((a, b) =>
+          (b.addedAt || "").localeCompare(a.addedAt || "")
+        );
+        saveTrackedPlaysLocal(merged);
+        setSyncStatus("synced");
+      } catch {
+        setSyncStatus("error");
+      }
+    };
+
+    void sb.auth.getSession().then(({ data }) => {
+      const sessUser = data.session?.user ?? null;
+      setUser(sessUser);
+      if (sessUser) {
+        void hydrateUserAccount(sessUser);
+      }
+    });
+
+    const { data: listener } = sb.auth.onAuthStateChange((_event, session) => {
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
+      if (nextUser) {
+        void hydrateUserAccount(nextUser);
+      } else {
+        hydratedUserIdRef.current = null;
+        setUsername("");
+        setSyncStatus("idle");
+      }
+    });
+
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const syncPlayToCloud = (play: TrackedPlay) => {
+    if (!user) return;
+    setSyncStatus("syncing");
+    void upsertUserPlaysBulk(user.id, [play]).then((ok) =>
+      setSyncStatus(ok ? "synced" : "error")
+    );
   };
 
   const handleTogglePlay = (play: Omit<TrackedPlay, "addedAt" | "status">) => {
@@ -219,7 +370,13 @@ export default function BackyardSportsApp({
     }
 
     if (trackedIds.has(play.id)) {
-      saveTrackedPlays(trackedPlays.filter((p) => p.id !== play.id));
+      saveTrackedPlaysLocal(trackedPlays.filter((p) => p.id !== play.id));
+      if (user) {
+        setSyncStatus("syncing");
+        void deleteUserPlay(user.id, play.id).then((ok) =>
+          setSyncStatus(ok ? "synced" : "error")
+        );
+      }
     } else {
       const next: TrackedPlay = {
         ...play,
@@ -227,7 +384,8 @@ export default function BackyardSportsApp({
         status: "PENDING",
         addedAt: new Date().toISOString(),
       };
-      saveTrackedPlays([next, ...trackedPlays]);
+      saveTrackedPlaysLocal([next, ...trackedPlays]);
+      syncPlayToCloud(next);
     }
   };
 
@@ -288,39 +446,94 @@ export default function BackyardSportsApp({
       addedAt: nowIso,
       legs: [...parlayLegs],
     };
-    saveTrackedPlays([newParlay, ...trackedPlays]);
+    saveTrackedPlaysLocal([newParlay, ...trackedPlays]);
+    syncPlayToCloud(newParlay);
     setParlayLegs([]);
     setParlayMode(false);
     setPlaysModalOpen(true);
   };
 
   const handleUpdatePlayUnits = (id: string, units: number) => {
-    saveTrackedPlays(trackedPlays.map((p) => (p.id === id ? { ...p, units } : p)));
+    let edited: TrackedPlay | null = null;
+    const next = trackedPlays.map((p) => {
+      if (p.id !== id) return p;
+      edited = { ...p, units };
+      return edited;
+    });
+    saveTrackedPlaysLocal(next);
+    if (edited) syncPlayToCloud(edited);
   };
 
   const handleCyclePlayStatus = (id: string) => {
     const order: TrackedPlay["status"][] = ["PENDING", "WIN", "LOSS", "PUSH"];
-    saveTrackedPlays(
-      trackedPlays.map((p) => {
-        if (p.id !== id) return p;
-        const idx = order.indexOf(p.status);
-        const nextStatus = order[(idx + 1) % order.length];
-        return {
-          ...p,
-          status: nextStatus,
-          manualOverride: nextStatus !== "PENDING",
-          autoGraded: false,
-        };
-      })
-    );
+    let edited: TrackedPlay | null = null;
+    const next = trackedPlays.map((p) => {
+      if (p.id !== id) return p;
+      const idx = order.indexOf(p.status);
+      const nextStatus = order[(idx + 1) % order.length];
+      edited = {
+        ...p,
+        status: nextStatus,
+        manualOverride: nextStatus !== "PENDING",
+        autoGraded: false,
+      };
+      return edited;
+    });
+    saveTrackedPlaysLocal(next);
+    if (edited) syncPlayToCloud(edited);
   };
 
   const handleRemovePlay = (id: string) => {
-    saveTrackedPlays(trackedPlays.filter((p) => p.id !== id));
+    saveTrackedPlaysLocal(trackedPlays.filter((p) => p.id !== id));
+    if (user) {
+      setSyncStatus("syncing");
+      void deleteUserPlay(user.id, id).then((ok) =>
+        setSyncStatus(ok ? "synced" : "error")
+      );
+    }
   };
 
   const handleClearPlays = () => {
-    saveTrackedPlays([]);
+    saveTrackedPlaysLocal([]);
+    if (user) {
+      setSyncStatus("syncing");
+      void clearAllUserPlays(user.id).then((ok) =>
+        setSyncStatus(ok ? "synced" : "error")
+      );
+    }
+  };
+
+  const handleSaveProfile = async ({
+    username: nextName,
+    unitInput,
+  }: {
+    username: string;
+    unitInput: string;
+  }) => {
+    setUsername(nextName);
+    setLocalUnitInput(unitInput);
+    if (user) {
+      setSyncStatus("syncing");
+      const parsed = unitInput.trim() ? Number(unitInput) : null;
+      const numericUnit = parsed !== null && Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+      const ok = await upsertUserProfile(user.id, {
+        username: nextName || null,
+        unit_size: numericUnit,
+        theme,
+      });
+      setSyncStatus(ok ? "synced" : "error");
+    }
+  };
+
+  const handleSignOut = async () => {
+    const sb = getSupabaseClient();
+    if (sb) {
+      await sb.auth.signOut();
+    }
+    hydratedUserIdRef.current = null;
+    setUser(null);
+    setUsername("");
+    setSyncStatus("idle");
   };
 
   // Cross-Sport Auto-Grading (NHL box scores + Soccer recent results)
@@ -349,9 +562,15 @@ export default function BackyardSportsApp({
       soccerSnapshot.recent_results || []
     );
     if (changed) {
-      saveTrackedPlays(updated);
+      saveTrackedPlaysLocal(updated);
+      if (user) {
+        const changedRows = updated.filter((p, i) => p !== trackedPlays[i]);
+        if (changedRows.length > 0) {
+          void upsertUserPlaysBulk(user.id, changedRows);
+        }
+      }
     }
-  }, [nhlGradingResults, soccerSnapshot.recent_results, trackedPlays]);
+  }, [nhlGradingResults, soccerSnapshot.recent_results, trackedPlays, user]);
 
   const handleNavigate = (sport: "nhl" | "soccer", nhlInitialTab?: "predictions" | "props") => {
     if (sport === "nhl" && nhlInitialTab) {
@@ -363,6 +582,8 @@ export default function BackyardSportsApp({
   const todayNhlCount = nhlPredictions.games.filter(
     (g) => g.date === nhlPredictions.slateDate && !g.isCompleted
   ).length;
+
+  const displayName = username || user?.email?.split("@")[0] || "Account";
 
   return (
     <div className="by-shell">
@@ -417,6 +638,22 @@ export default function BackyardSportsApp({
                 onClick={() => setPlaysModalOpen(true)}
               >
                 My Plays <span className="plays-count-badge">{trackedPlays.length}</span>
+              </button>
+
+              <button
+                id="btn-auth-open"
+                type="button"
+                className={`by-auth-btn ${user ? "signed-in" : ""}`}
+                onClick={() => setAuthModalOpen(true)}
+              >
+                {user ? (
+                  <>
+                    <span className="nav-live-dot" />
+                    <span>{displayName}</span>
+                  </>
+                ) : (
+                  <span>Sign In</span>
+                )}
               </button>
 
               <div className="header-unit-box">
@@ -572,6 +809,22 @@ export default function BackyardSportsApp({
         onClearLegs={() => setParlayLegs([])}
         onClose={() => setParlayMode(false)}
         onSaveParlay={handleSaveParlay}
+      />
+
+      {/* Supabase Auth, Profile & Cloud Daily Play History Modal */}
+      <AuthProfileModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        user={user}
+        username={username}
+        unitInputStr={unitInputStr}
+        unitSize={unitSize}
+        plays={trackedPlays}
+        syncStatus={syncStatus}
+        onSaveProfile={handleSaveProfile}
+        onCyclePlayStatus={handleCyclePlayStatus}
+        onRemovePlay={handleRemovePlay}
+        onSignOut={handleSignOut}
       />
     </div>
   );
