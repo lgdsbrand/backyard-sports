@@ -7,6 +7,7 @@ import type {
   CbbPredictionsPayload,
   CbbSnapshotPayload,
 } from "@/lib/cbbTypes";
+import type { NbaPropsPayload } from "@/lib/nbaPropsTypes";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
 import type {
   BacktestPayload,
@@ -36,6 +37,13 @@ export default function HomePage() {
   const cbbFeatureAnalysis = readJson<CbbFeatureAnalysisPayload>("cbb", "feature_analysis.json");
   const cbbSnapshot = readJson<CbbSnapshotPayload>("cbb", "snapshot.json");
 
+  let nbaProps: NbaPropsPayload | null = null;
+  try {
+    nbaProps = readJson<NbaPropsPayload>("nba", "player_props.json");
+  } catch {
+    nbaProps = null;
+  }
+
   const nhlInjuriesByGameId: Record<
     number,
     { away: PropInjuryItem[]; home: PropInjuryItem[] }
@@ -64,6 +72,7 @@ export default function HomePage() {
       cbbBacktest={cbbBacktest}
       cbbFeatureAnalysis={cbbFeatureAnalysis}
       cbbSnapshot={cbbSnapshot}
+      nbaProps={nbaProps}
     />
   );
 }

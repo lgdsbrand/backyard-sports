@@ -2,8 +2,10 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useMemo, useState } from "react";
+import { NbaPropBot } from "./NbaPropBot";
 import { SavedFilterBar } from "./SavedFilterBar";
 import type { TrackedPlay } from "@/lib/canvasCards";
+import type { NbaPropsPayload } from "@/lib/nbaPropsTypes";
 import { useSavedFiltersStore } from "@/lib/savedFilters";
 import type { PlayerPropRow, PlayerPropsPayload } from "@/lib/types";
 
@@ -215,13 +217,18 @@ export function PropBotHub({
   activeCheckedIds,
   onTogglePlay,
   onLoadParlayLegs,
+  parlayMode = false,
   cloudSignedIn = false,
+  nbaProps = null,
 }: {
   activeCheckedIds: Set<string>;
   onTogglePlay: (play: Omit<TrackedPlay, "addedAt" | "status">) => void;
   onLoadParlayLegs: (legs: Array<Omit<TrackedPlay, "addedAt" | "status">>) => void;
+  parlayMode?: boolean;
   cloudSignedIn?: boolean;
+  nbaProps?: NbaPropsPayload | null;
 }) {
+  const [botSport, setBotSport] = useState<"nba" | "nhl">(nbaProps ? "nba" : "nhl");
   const [payload, setPayload] = useState<PlayerPropsPayload | null>(null);
   const [error, setError] = useState<string>("");
 
@@ -253,6 +260,7 @@ export function PropBotHub({
   }
 
   useEffect(() => {
+    if (botSport !== "nhl" || payload) return;
     let alive = true;
     fetch("/data/nhl/player_props.json")
       .then((res) => {
@@ -268,7 +276,7 @@ export function PropBotHub({
     return () => {
       alive = false;
     };
-  }, []);
+  }, [botSport, payload]);
 
   const applyPreset = (p: BotPreset) => {
     setPreset(p);
@@ -359,24 +367,88 @@ export function PropBotHub({
     }
   };
 
+  const sportSwitcher = (
+    <div className="propbot-sport-switcher" role="tablist" aria-label="PropBot Sport">
+      <button
+        id="propbot-switch-nba"
+        type="button"
+        role="tab"
+        aria-selected={botSport === "nba"}
+        className={`propbot-sport-btn ${botSport === "nba" ? "active" : ""}`}
+        onClick={() => setBotSport("nba")}
+      >
+        <span>🏀 NBA PropBot &amp; Cheat Sheet</span>
+        {nbaProps && (
+          <span className="propbot-sport-badge">
+            {nbaProps.props.length} Props · {nbaProps.games.length} Games
+          </span>
+        )}
+      </button>
+      <button
+        id="propbot-switch-nhl"
+        type="button"
+        role="tab"
+        aria-selected={botSport === "nhl"}
+        className={`propbot-sport-btn ${botSport === "nhl" ? "active" : ""}`}
+        onClick={() => setBotSport("nhl")}
+      >
+        <span>🏒 NHL PropBot Scanner</span>
+        {payload && (
+          <span className="propbot-sport-badge">{payload.totalWithBookOdds} DK Lines</span>
+        )}
+      </button>
+    </div>
+  );
+
+  if (botSport === "nba") {
+    return (
+      <div className="propbot-root">
+        {sportSwitcher}
+        {nbaProps ? (
+          <NbaPropBot
+            payload={nbaProps}
+            activeCheckedIds={activeCheckedIds}
+            parlayMode={parlayMode}
+            onTogglePlay={onTogglePlay}
+            onLoadParlayLegs={onLoadParlayLegs}
+            cloudSignedIn={cloudSignedIn}
+          />
+        ) : (
+          <section className="panel">
+            <div className="pp-loading-box">
+              NBA PropBot feed is generating. Check back in a moment or switch to NHL PropBot.
+            </div>
+          </section>
+        )}
+      </div>
+    );
+  }
+
   if (error) {
     return (
-      <section className="panel">
-        <p style={{ color: "#b91c1c", fontSize: "13px" }}>PropBot feed error: {error}</p>
-      </section>
+      <div className="propbot-root">
+        {sportSwitcher}
+        <section className="panel">
+          <p style={{ color: "#b91c1c", fontSize: "13px" }}>PropBot feed error: {error}</p>
+        </section>
+      </div>
     );
   }
 
   if (!payload) {
     return (
-      <section className="panel">
-        <div className="pp-loading-box">Booting PropBot live scanner across active sports...</div>
-      </section>
+      <div className="propbot-root">
+        {sportSwitcher}
+        <section className="panel">
+          <div className="pp-loading-box">Booting NHL PropBot live scanner...</div>
+        </section>
+      </div>
     );
   }
 
   return (
     <div className="propbot-root">
+      {sportSwitcher}
       {/* PropBot Command Header */}
       <section className="panel propbot-hero">
         <div className="propbot-hero-top">
@@ -384,7 +456,7 @@ export function PropBotHub({
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <span className="propbot-pill">PROPBOT AI</span>
               <span className="sport-tag-pill sport-nhl">NHL LIVE ({payload.totalWithBookOdds} DK Lines)</span>
-              <span className="hub-soon-pill">NBA · NFL · MLB Props Plug-In Ready</span>
+              <span className="hub-soon-pill">NBA LIVE · NFL &amp; MLB Plug-In Ready</span>
             </div>
             <h2 className="propbot-title">Automated Player Prop Scanner &amp; Parlay Generator</h2>
             <p className="panel-sub">

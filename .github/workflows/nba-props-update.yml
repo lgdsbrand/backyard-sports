@@ -1,0 +1,41 @@
+name: Refresh NBA PropBot, DvP & Daily Cheat Sheet
+
+on:
+  schedule:
+    # 1:00 AM EST (06:00 UTC)
+    - cron: "0 6 * * *"
+    # 6:00 AM EST (11:00 UTC)
+    - cron: "0 11 * * *"
+    # 3:00 PM EST (20:00 UTC) — pre-tipoff DraftKings NBA props & injury boosts
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-nba-props:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run NBA PropBot & Cheat Sheet pipeline
+        run: python -u pipelines/nba/nba_props.py
+
+      - name: Commit updated NBA props & cheat sheet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add web/public/data/nba
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(nba): refresh NBA player props, DvP & daily cheat sheet"
+            git push
+          else
+            echo "No NBA props changes to commit."
+          fi

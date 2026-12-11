@@ -1,6 +1,6 @@
 import type { PredictedGame } from "./types";
 
-export type SportTag = "NHL" | "SOCCER" | "CBB";
+export type SportTag = "NHL" | "SOCCER" | "CBB" | "NBA";
 
 export type SinglePlayMarket =
   | "Moneyline"

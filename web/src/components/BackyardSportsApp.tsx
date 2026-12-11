@@ -21,6 +21,7 @@ import type {
   CbbPredictionsPayload,
   CbbSnapshotPayload,
 } from "@/lib/cbbTypes";
+import type { NbaPropsPayload } from "@/lib/nbaPropsTypes";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
 import type {
   BacktestPayload,
@@ -64,6 +65,7 @@ interface Props {
   cbbBacktest: CbbBacktestPayload;
   cbbFeatureAnalysis: CbbFeatureAnalysisPayload;
   cbbSnapshot: CbbSnapshotPayload;
+  nbaProps?: NbaPropsPayload | null;
 }
 
 export default function BackyardSportsApp({
@@ -78,6 +80,7 @@ export default function BackyardSportsApp({
   cbbBacktest,
   cbbFeatureAnalysis,
   cbbSnapshot,
+  nbaProps,
 }: Props) {
   const [activeSport, setActiveSport] = useState<SportSection>("hub");
   const [nhlNavState, setNhlNavState] = useState<{ tab: NhlTabId; seq: number }>({
@@ -101,7 +104,13 @@ export default function BackyardSportsApp({
       if (play.market === "Parlay") return;
       const legMarket = play.market;
       const legSport =
-        play.sport === "SOCCER" ? "SOCCER" : play.sport === "CBB" ? "CBB" : "NHL";
+        play.sport === "SOCCER"
+          ? "SOCCER"
+          : play.sport === "CBB"
+            ? "CBB"
+            : play.sport === "NBA"
+              ? "NBA"
+              : "NHL";
       setParlayLegs((prev) => {
         if (prev.some((l) => l.id === play.id)) {
           return prev.filter((l) => l.id !== play.id);
@@ -131,7 +140,14 @@ export default function BackyardSportsApp({
       if (item.market === "Parlay") continue;
       nextLegs.push({
         id: item.id,
-        sport: item.sport === "SOCCER" ? "SOCCER" : item.sport === "CBB" ? "CBB" : "NHL",
+        sport:
+          item.sport === "SOCCER"
+            ? "SOCCER"
+            : item.sport === "CBB"
+              ? "CBB"
+              : item.sport === "NBA"
+                ? "NBA"
+                : "NHL",
         gameId: item.gameId,
         date: item.date,
         matchup: item.matchup,
@@ -401,9 +417,11 @@ export default function BackyardSportsApp({
         {activeSport === "propbot" && (
           <PropBotHub
             activeCheckedIds={activeCheckedIds}
+            parlayMode={parlayMode}
             onTogglePlay={handleTogglePlay}
             onLoadParlayLegs={handleLoadParlayLegs}
             cloudSignedIn={Boolean(account.user)}
+            nbaProps={nbaProps ?? null}
           />
         )}
       </main>
