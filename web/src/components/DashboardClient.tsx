@@ -13,8 +13,10 @@ import {
 } from "./Charts";
 import { DailySnapshotModal } from "./PlayTrackerAndSnapshot";
 import PlayerPropsTab from "./PlayerPropsTab";
+import { SavedFilterBar } from "./SavedFilterBar";
 import { buildNhlBotSummary } from "@/lib/botSummary";
 import type { TrackedPlay } from "@/lib/canvasCards";
+import { useSavedFiltersStore } from "@/lib/savedFilters";
 import type {
   BacktestPayload,
   FeatureAnalysisPayload,
@@ -57,6 +59,7 @@ interface Props {
   parlayMode: boolean;
   parlayCount: number;
   onToggleParlayMode: () => void;
+  cloudSignedIn?: boolean;
 }
 
 interface ComputedSuggestedPlay {
@@ -1053,6 +1056,7 @@ export default function DashboardClient({
   parlayMode,
   parlayCount,
   onToggleParlayMode,
+  cloudSignedIn = false,
 }: Props) {
   const [activeTab, setActiveTab] = useState<NhlTabId>(initialTab);
   const [snapshotModalOpen, setSnapshotModalOpen] = useState(false);
@@ -1061,18 +1065,41 @@ export default function DashboardClient({
     onTogglePlay({ ...play, sport: "NHL" });
   };
 
-  // Interactive Suggested Play Filter Rules
-  const [rules, setRules] = useState<SuggestedPlayRules>(
-    predictions.defaultRules ?? {
-      minConfidence: 68,
-      minEdge: 2.5,
-      minOdds: -220,
-      maxOdds: 165,
-    }
-  );
+  // Interactive Suggested Play Filter Rules (auto-restored from Saved Filters)
+  const defaultNhlRules: SuggestedPlayRules = predictions.defaultRules ?? {
+    minConfidence: 68,
+    minEdge: 2.5,
+    minOdds: -220,
+    maxOdds: 165,
+  };
+  const [rules, setRules] = useState<SuggestedPlayRules>(defaultNhlRules);
   const [includeMLPlays, setIncludeMLPlays] = useState<boolean>(true);
   const [includeOUPlays, setIncludeOUPlays] = useState<boolean>(true);
   const [showRulesBar, setShowRulesBar] = useState<boolean>(true);
+  const [selectedTier, setSelectedTier] = useState<string>("ALL");
+
+  const savedStore = useSavedFiltersStore();
+  const savedNhlDefault = savedStore.defaults["nhl_slate"];
+  const savedNhlKey = savedNhlDefault ? JSON.stringify(savedNhlDefault) : "";
+  const [appliedNhlFilterKey, setAppliedNhlFilterKey] = useState<string>("");
+
+  const applyNhlFilterConfig = (cfg: Record<string, unknown>) => {
+    setRules((prev) => ({
+      minConfidence:
+        typeof cfg.minConfidence === "number" ? cfg.minConfidence : prev.minConfidence,
+      minEdge: typeof cfg.minEdge === "number" ? cfg.minEdge : prev.minEdge,
+      minOdds: typeof cfg.minOdds === "number" ? cfg.minOdds : prev.minOdds,
+      maxOdds: typeof cfg.maxOdds === "number" ? cfg.maxOdds : prev.maxOdds,
+    }));
+    if (typeof cfg.includeMLPlays === "boolean") setIncludeMLPlays(cfg.includeMLPlays);
+    if (typeof cfg.includeOUPlays === "boolean") setIncludeOUPlays(cfg.includeOUPlays);
+    if (typeof cfg.selectedTier === "string") setSelectedTier(cfg.selectedTier);
+  };
+
+  if (savedNhlKey && savedNhlKey !== appliedNhlFilterKey) {
+    setAppliedNhlFilterKey(savedNhlKey);
+    applyNhlFilterConfig(savedNhlDefault);
+  }
 
   // 4-Day Schedule Dates
   const scheduleDates = useMemo(() => {
@@ -1091,7 +1118,6 @@ export default function DashboardClient({
   const [selectedDate, setSelectedDate] = useState<string>(
     predictions.slateDate || scheduleDates[0]?.[0] || "ALL"
   );
-  const [selectedTier, setSelectedTier] = useState<string>("ALL");
   const [gameSearch, setGameSearch] = useState<string>("");
 
   // Features tab filters
@@ -1340,6 +1366,7 @@ export default function DashboardClient({
             parlayMode={parlayMode}
             parlayCount={parlayCount}
             onToggleParlayMode={onToggleParlayMode}
+            cloudSignedIn={cloudSignedIn}
           />
         )}
 
@@ -1514,17 +1541,26 @@ export default function DashboardClient({
                   >
                     Over/Under
                   </button>
-                  <button
-                    type="button"
-                    className="unit-preset-btn"
-                    onClick={() => {
-                      setRules(predictions.defaultRules);
+                  <SavedFilterBar
+                    scope="nhl_slate"
+                    cloudSignedIn={cloudSignedIn}
+                    currentConfig={{
+                      minConfidence: rules.minConfidence,
+                      minEdge: rules.minEdge,
+                      minOdds: rules.minOdds,
+                      maxOdds: rules.maxOdds,
+                      includeMLPlays,
+                      includeOUPlays,
+                      selectedTier,
+                    }}
+                    onApplyConfig={applyNhlFilterConfig}
+                    onResetDefaults={() => {
+                      setRules(defaultNhlRules);
                       setIncludeMLPlays(true);
                       setIncludeOUPlays(true);
+                      setSelectedTier("ALL");
                     }}
-                  >
-                    Reset Rules
-                  </button>
+                  />
                 </div>
               )}
 

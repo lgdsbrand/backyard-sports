@@ -2,7 +2,9 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useMemo, useState } from "react";
+import { SavedFilterBar } from "./SavedFilterBar";
 import type { TrackedPlay } from "@/lib/canvasCards";
+import { useSavedFiltersStore } from "@/lib/savedFilters";
 import type {
   CompactPlayerLog,
   PlayerPropRow,
@@ -1129,6 +1131,7 @@ export default function PlayerPropsTab({
   parlayMode,
   parlayCount,
   onToggleParlayMode,
+  cloudSignedIn = false,
 }: {
   isTracked: (id: string) => boolean;
   onToggleTrack: (play: Omit<TrackedPlay, "addedAt" | "status">) => void;
@@ -1137,6 +1140,7 @@ export default function PlayerPropsTab({
   parlayMode: boolean;
   parlayCount: number;
   onToggleParlayMode: () => void;
+  cloudSignedIn?: boolean;
 }) {
   const [payload, setPayload] = useState<PlayerPropsPayload | null>(null);
   const [loadError, setLoadError] = useState<string>("");
@@ -1168,6 +1172,31 @@ export default function PlayerPropsTab({
   const [sortCol, setSortCol] = useState<SortCol>("l10");
   const [sortAsc, setSortAsc] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(60);
+
+  // Saved NHL Player Props Filters hydration
+  const savedStore = useSavedFiltersStore();
+  const savedPropsDefault = savedStore.defaults["nhl_props"];
+  const savedPropsKey = savedPropsDefault ? JSON.stringify(savedPropsDefault) : "";
+  const [appliedPropsKey, setAppliedPropsKey] = useState<string>("");
+
+  const applyPropsFilterConfig = (cfg: Record<string, unknown>) => {
+    if (Array.isArray(cfg.selectedMarkets)) {
+      setSelectedMarkets(cfg.selectedMarkets as PropMarketKey[]);
+    }
+    if (cfg.sideDir === "over" || cfg.sideDir === "under") setSideDir(cfg.sideDir);
+    if (typeof cfg.positionFilter === "string") setPositionFilter(cfg.positionFilter);
+    if (typeof cfg.defRankMin === "number") setDefRankMin(cfg.defRankMin);
+    if (typeof cfg.defRankMax === "number") setDefRankMax(cfg.defRankMax);
+    if (typeof cfg.oddsMinStr === "string") setOddsMinStr(cfg.oddsMinStr);
+    if (typeof cfg.oddsMaxStr === "string") setOddsMaxStr(cfg.oddsMaxStr);
+    if (typeof cfg.dkOnly === "boolean") setDkOnly(cfg.dkOnly);
+    if (typeof cfg.sortCol === "string") setSortCol(cfg.sortCol as SortCol);
+  };
+
+  if (savedPropsKey && savedPropsKey !== appliedPropsKey) {
+    setAppliedPropsKey(savedPropsKey);
+    applyPropsFilterConfig(savedPropsDefault);
+  }
 
   // Deep-dive modal state
   const [activeModal, setActiveModal] = useState<{
@@ -1701,6 +1730,34 @@ export default function PlayerPropsTab({
                 </button>
               </div>
             </div>
+
+            <SavedFilterBar
+              scope="nhl_props"
+              cloudSignedIn={cloudSignedIn}
+              currentConfig={{
+                selectedMarkets,
+                sideDir,
+                positionFilter,
+                defRankMin,
+                defRankMax,
+                oddsMinStr,
+                oddsMaxStr,
+                dkOnly,
+                sortCol,
+              }}
+              onApplyConfig={applyPropsFilterConfig}
+              onResetDefaults={() => {
+                setSelectedMarkets(["sog", "points"]);
+                setSideDir("over");
+                setPositionFilter("ALL");
+                setDefRankMin(1);
+                setDefRankMax(32);
+                setOddsMinStr("-350");
+                setOddsMaxStr("+500");
+                setDkOnly(true);
+                setSortCol("l10");
+              }}
+            />
           </section>
 
           {/* Status Count Strip */}

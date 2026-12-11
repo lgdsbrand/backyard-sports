@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ParlayLeg, TrackedPlay } from "./canvasCards";
+import type { BackyardSavedFilters } from "./savedFilters";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_KEY =
@@ -30,6 +31,7 @@ export interface UserProfileRecord {
   username: string | null;
   unit_size: number | null;
   theme: "light" | "dark";
+  saved_filters?: BackyardSavedFilters | null;
   updated_at?: string;
 }
 
@@ -102,6 +104,28 @@ function dbRowToPlay(row: TrackedPlayDbRow): TrackedPlay {
 export async function fetchUserProfile(userId: string): Promise<UserProfileRecord | null> {
   const sb = getSupabaseClient();
   if (!sb) return null;
+
+  const fullRes = await sb
+    .from("profiles")
+    .select("id, username, unit_size, theme, saved_filters, updated_at")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (!fullRes.error && fullRes.data) {
+    return {
+      id: fullRes.data.id,
+      username: fullRes.data.username ?? null,
+      unit_size:
+        fullRes.data.unit_size !== null && fullRes.data.unit_size !== undefined
+          ? Number(fullRes.data.unit_size)
+          : null,
+      theme: fullRes.data.theme === "dark" ? "dark" : "light",
+      saved_filters: (fullRes.data.saved_filters as BackyardSavedFilters | null) ?? null,
+      updated_at: fullRes.data.updated_at,
+    };
+  }
+
+  // Graceful fallback if saved_filters column hasn't been added via SQL yet
   const { data, error } = await sb
     .from("profiles")
     .select("id, username, unit_size, theme, updated_at")
@@ -113,13 +137,14 @@ export async function fetchUserProfile(userId: string): Promise<UserProfileRecor
     username: data.username ?? null,
     unit_size: data.unit_size !== null && data.unit_size !== undefined ? Number(data.unit_size) : null,
     theme: data.theme === "dark" ? "dark" : "light",
+    saved_filters: null,
     updated_at: data.updated_at,
   };
 }
 
 export async function upsertUserProfile(
   userId: string,
-  patch: Partial<Pick<UserProfileRecord, "username" | "unit_size" | "theme">>
+  patch: Partial<Pick<UserProfileRecord, "username" | "unit_size" | "theme" | "saved_filters">>
 ): Promise<boolean> {
   const sb = getSupabaseClient();
   if (!sb) return false;
@@ -131,6 +156,21 @@ export async function upsertUserProfile(
     },
     { onConflict: "id" }
   );
+  if (error && "saved_filters" in patch) {
+    // Retry without saved_filters if DB column hasn't been migrated yet
+    const rest = { ...patch };
+    delete rest.saved_filters;
+    if (Object.keys(rest).length === 0) return false;
+    const retry = await sb.from("profiles").upsert(
+      {
+        id: userId,
+        ...rest,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" }
+    );
+    return !retry.error;
+  }
   return !error;
 }
 

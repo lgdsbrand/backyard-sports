@@ -9703,6 +9703,249 @@ html[data-theme="dark"] .at-symbol-lg {
   }
 }
 
+/* ============================================================================
+   MULTI-SPORT SAVED FILTERS & PRESETS BAR (NHL, SOCCER, PROPS, PROPBOT & FUTURE)
+   ============================================================================ */
+
+.saved-filter-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 9px;
+  margin-top: 4px;
+  border-top: 1px dashed var(--border-light);
+}
+
+.sf-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.sf-save-btn {
+  appearance: none;
+  border: 1px solid #047857;
+  background: #059669;
+  color: #ffffff;
+  border-radius: 7px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.sf-save-btn:hover {
+  background: #047857;
+}
+
+.sf-save-btn.saved {
+  background: #0d9488;
+  border-color: #0f766e;
+}
+
+.sf-preset-add-btn {
+  appearance: none;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #0057b8;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.sf-preset-add-btn:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
+
+.sf-name-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sf-name-input {
+  width: 175px;
+  border: 1px solid #93c5fd;
+  background: #ffffff;
+  color: var(--text-primary);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  outline: none;
+}
+
+.sf-name-submit {
+  appearance: none;
+  border: none;
+  background: #0057b8;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sf-name-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sf-name-cancel {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sf-reset-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sf-reset-btn:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.sf-status-chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.sf-presets-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sf-presets-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.sf-preset-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sf-preset-chip.active {
+  border-color: #0057b8;
+  background: #eff6ff;
+}
+
+.sf-preset-load {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px 3px 10px;
+  cursor: pointer;
+}
+
+.sf-preset-chip.active .sf-preset-load {
+  color: #0057b8;
+}
+
+.sf-preset-del {
+  appearance: none;
+  border: none;
+  border-left: 1px solid var(--border-light);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+
+.sf-preset-del:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* Dark Mode Overrides for SavedFilterBar & Rules Bar */
+html[data-theme="dark"] .rules-bar {
+  background: var(--bg-subtle);
+  border-color: var(--border-light);
+}
+
+html[data-theme="dark"] .rule-input,
+html[data-theme="dark"] .sf-name-input {
+  background: #0d1626;
+  border-color: var(--border-strong);
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .sf-preset-add-btn {
+  background: rgba(2, 132, 199, 0.16);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"] .sf-reset-btn {
+  background: #162238;
+  border-color: var(--border-strong);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .sf-status-chip {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .sf-preset-chip {
+  background: #162238;
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .sf-preset-chip.active {
+  background: rgba(2, 132, 199, 0.22);
+  border-color: #38bdf8;
+}
+
+html[data-theme="dark"] .sf-preset-chip.active .sf-preset-load {
+  color: #7dd3fc;
+}
+
+
 
 
 

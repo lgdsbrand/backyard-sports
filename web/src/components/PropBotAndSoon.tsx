@@ -2,7 +2,9 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useEffect, useMemo, useState } from "react";
+import { SavedFilterBar } from "./SavedFilterBar";
 import type { TrackedPlay } from "@/lib/canvasCards";
+import { useSavedFiltersStore } from "@/lib/savedFilters";
 import type { PlayerPropRow, PlayerPropsPayload } from "@/lib/types";
 
 export type UpcomingSportKey =
@@ -213,10 +215,12 @@ export function PropBotHub({
   activeCheckedIds,
   onTogglePlay,
   onLoadParlayLegs,
+  cloudSignedIn = false,
 }: {
   activeCheckedIds: Set<string>;
   onTogglePlay: (play: Omit<TrackedPlay, "addedAt" | "status">) => void;
   onLoadParlayLegs: (legs: Array<Omit<TrackedPlay, "addedAt" | "status">>) => void;
+  cloudSignedIn?: boolean;
 }) {
   const [payload, setPayload] = useState<PlayerPropsPayload | null>(null);
   const [error, setError] = useState<string>("");
@@ -228,6 +232,25 @@ export function PropBotHub({
   const [minOdds, setMinOdds] = useState<number>(-350);
   const [parlaySize, setParlaySize] = useState<number>(3);
   const [search, setSearch] = useState<string>("");
+
+  const savedStore = useSavedFiltersStore();
+  const savedBotDefault = savedStore.defaults["propbot"];
+  const savedBotKey = savedBotDefault ? JSON.stringify(savedBotDefault) : "";
+  const [appliedBotKey, setAppliedBotKey] = useState<string>("");
+
+  const applyBotFilterConfig = (cfg: Record<string, unknown>) => {
+    if (typeof cfg.preset === "string") setPreset(cfg.preset as BotPreset);
+    if (typeof cfg.minL10 === "number") setMinL10(cfg.minL10);
+    if (typeof cfg.minChance === "number") setMinChance(cfg.minChance);
+    if (typeof cfg.minDefRank === "number") setMinDefRank(cfg.minDefRank);
+    if (typeof cfg.minOdds === "number") setMinOdds(cfg.minOdds);
+    if (typeof cfg.parlaySize === "number") setParlaySize(cfg.parlaySize);
+  };
+
+  if (savedBotKey && savedBotKey !== appliedBotKey) {
+    setAppliedBotKey(savedBotKey);
+    applyBotFilterConfig(savedBotDefault);
+  }
 
   useEffect(() => {
     let alive = true;
@@ -470,6 +493,24 @@ export function PropBotHub({
             />
           </div>
         </div>
+
+        <SavedFilterBar
+          scope="propbot"
+          cloudSignedIn={cloudSignedIn}
+          currentConfig={{
+            preset,
+            minL10,
+            minChance,
+            minDefRank,
+            minOdds,
+            parlaySize,
+          }}
+          onApplyConfig={applyBotFilterConfig}
+          onResetDefaults={() => {
+            applyPreset("locks");
+            setParlaySize(3);
+          }}
+        />
       </section>
 
       {/* PropBot Ranked Pick Cards */}

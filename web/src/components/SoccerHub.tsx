@@ -3,8 +3,10 @@
 
 import React, { useMemo, useState } from "react";
 import { BotSummaryCard, BotSummaryNeonButton } from "./BotSummaryCard";
+import { SavedFilterBar } from "./SavedFilterBar";
 import { buildSoccerBotSummary } from "@/lib/botSummary";
 import type { SinglePlayMarket, TrackedPlay } from "@/lib/canvasCards";
+import { useSavedFiltersStore } from "@/lib/savedFilters";
 import {
   EURO_LEAGUES,
   EURO_LEAGUE_LABELS,
@@ -563,11 +565,13 @@ export default function SoccerHub({
   unitSize,
   activeCheckedIds,
   onTogglePlay,
+  cloudSignedIn = false,
 }: {
   snapshot: EuroDashboardSnapshot;
   unitSize: number | null;
   activeCheckedIds: Set<string>;
   onTogglePlay: (play: Omit<TrackedPlay, "addedAt" | "status">) => void;
+  cloudSignedIn?: boolean;
 }) {
   const [subTab, setSubTab] = useState<SoccerSubTab>("fixtures");
   const [league, setLeague] = useState<EuroLeagueKey>("ALL");
@@ -577,6 +581,37 @@ export default function SoccerHub({
   const [btMarket, setBtMarket] = useState<BacktestMarketTab>("winner");
   const [modalMatch, setModalMatch] = useState<EuroMatchup | null>(null);
   const [openBotIds, setOpenBotIds] = useState<Set<string>>(() => new Set());
+
+  // Soccer Odds / EV / Confidence Filter Rules (auto-restored from Saved Filters)
+  const [minProb, setMinProb] = useState<number>(30);
+  const [minEdge, setMinEdge] = useState<number>(0);
+  const [minOdds, setMinOdds] = useState<number>(-300);
+  const [maxOdds, setMaxOdds] = useState<number>(400);
+  const [include1X2, setInclude1X2] = useState<boolean>(true);
+  const [includeOU, setIncludeOU] = useState<boolean>(true);
+  const [includeBTTS, setIncludeBTTS] = useState<boolean>(true);
+  const [showSoccerRules, setShowSoccerRules] = useState<boolean>(true);
+
+  const savedStore = useSavedFiltersStore();
+  const savedSocDefault = savedStore.defaults["soccer"];
+  const savedSocKey = savedSocDefault ? JSON.stringify(savedSocDefault) : "";
+  const [appliedSocKey, setAppliedSocKey] = useState<string>("");
+
+  const applySoccerFilterConfig = (cfg: Record<string, unknown>) => {
+    if (typeof cfg.league === "string") setLeague(cfg.league as EuroLeagueKey);
+    if (typeof cfg.minProb === "number") setMinProb(cfg.minProb);
+    if (typeof cfg.minEdge === "number") setMinEdge(cfg.minEdge);
+    if (typeof cfg.minOdds === "number") setMinOdds(cfg.minOdds);
+    if (typeof cfg.maxOdds === "number") setMaxOdds(cfg.maxOdds);
+    if (typeof cfg.include1X2 === "boolean") setInclude1X2(cfg.include1X2);
+    if (typeof cfg.includeOU === "boolean") setIncludeOU(cfg.includeOU);
+    if (typeof cfg.includeBTTS === "boolean") setIncludeBTTS(cfg.includeBTTS);
+  };
+
+  if (savedSocKey && savedSocKey !== appliedSocKey) {
+    setAppliedSocKey(savedSocKey);
+    applySoccerFilterConfig(savedSocDefault);
+  }
 
   const toggleBotSummary = (eventId: string) => {
     setOpenBotIds((prev) => {
@@ -591,12 +626,33 @@ export default function SoccerHub({
     const q = search.trim().toLowerCase();
     return (snapshot.recommended_plays || []).filter((p) => {
       if (league !== "ALL" && p.league !== league) return false;
+      const mkt = mapSoccerMarket(p.market);
+      if (mkt === "1X2" && !include1X2) return false;
+      if (mkt === "Over/Under" && !includeOU) return false;
+      if (mkt === "BTTS" && !includeBTTS) return false;
+      if (p.model_prob < minProb) return false;
+      if (p.edge_pct < minEdge) return false;
+      const odds = p.vegas_odds_american ?? p.fair_odds_american;
+      if (odds !== null && odds !== undefined) {
+        if (odds < minOdds || odds > maxOdds) return false;
+      }
       if (q && !`${p.matchup} ${p.selection} ${p.market} ${p.league_name}`.toLowerCase().includes(q)) {
         return false;
       }
       return true;
     });
-  }, [snapshot.recommended_plays, league, search]);
+  }, [
+    snapshot.recommended_plays,
+    league,
+    include1X2,
+    includeOU,
+    includeBTTS,
+    minProb,
+    minEdge,
+    minOdds,
+    maxOdds,
+    search,
+  ]);
 
   const filteredMatchups = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -739,7 +795,112 @@ export default function SoccerHub({
                   Quarter-Kelly unit sizing comparing best-model probabilities vs. live DraftKings odds · Click <strong>+</strong> to add straight or stack into a Cross-Sport Parlay
                 </p>
               </div>
+              <button
+                type="button"
+                className="pill-btn"
+                onClick={() => setShowSoccerRules((v) => !v)}
+              >
+                {showSoccerRules ? "Hide Filter Rules" : "Filter Rules"}
+              </button>
             </div>
+
+            {showSoccerRules && (
+              <div className="rules-bar">
+                <label className="rule-field">
+                  Min Prob (%)
+                  <input
+                    id="soc-rule-min-prob"
+                    type="number"
+                    min={0}
+                    max={95}
+                    className="rule-input"
+                    value={minProb}
+                    onChange={(e) => setMinProb(Number(e.target.value) || 0)}
+                  />
+                </label>
+                <label className="rule-field">
+                  Min EV / Edge (%)
+                  <input
+                    id="soc-rule-min-edge"
+                    type="number"
+                    step={0.5}
+                    min={0}
+                    max={30}
+                    className="rule-input"
+                    value={minEdge}
+                    onChange={(e) => setMinEdge(Number(e.target.value) || 0)}
+                  />
+                </label>
+                <label className="rule-field">
+                  Min Odds
+                  <input
+                    id="soc-rule-min-odds"
+                    type="number"
+                    step={10}
+                    className="rule-input"
+                    value={minOdds}
+                    onChange={(e) => setMinOdds(Number(e.target.value) || -500)}
+                  />
+                </label>
+                <label className="rule-field">
+                  Max Odds
+                  <input
+                    id="soc-rule-max-odds"
+                    type="number"
+                    step={10}
+                    className="rule-input"
+                    value={maxOdds}
+                    onChange={(e) => setMaxOdds(Number(e.target.value) || 500)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={`pill-btn ${include1X2 ? "active" : ""}`}
+                  onClick={() => setInclude1X2((v) => !v)}
+                >
+                  1X2
+                </button>
+                <button
+                  type="button"
+                  className={`pill-btn ${includeOU ? "active" : ""}`}
+                  onClick={() => setIncludeOU((v) => !v)}
+                >
+                  O/U 2.5
+                </button>
+                <button
+                  type="button"
+                  className={`pill-btn ${includeBTTS ? "active" : ""}`}
+                  onClick={() => setIncludeBTTS((v) => !v)}
+                >
+                  BTTS
+                </button>
+                <SavedFilterBar
+                  scope="soccer"
+                  cloudSignedIn={cloudSignedIn}
+                  currentConfig={{
+                    league,
+                    minProb,
+                    minEdge,
+                    minOdds,
+                    maxOdds,
+                    include1X2,
+                    includeOU,
+                    includeBTTS,
+                  }}
+                  onApplyConfig={applySoccerFilterConfig}
+                  onResetDefaults={() => {
+                    setLeague("ALL");
+                    setMinProb(30);
+                    setMinEdge(0);
+                    setMinOdds(-300);
+                    setMaxOdds(400);
+                    setInclude1X2(true);
+                    setIncludeOU(true);
+                    setIncludeBTTS(true);
+                  }}
+                />
+              </div>
+            )}
 
             {filteredPlays.length === 0 ? (
               <div style={{ fontSize: "13px", color: "#64748b", padding: "8px 0" }}>

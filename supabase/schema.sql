@@ -3,14 +3,17 @@
 -- Paste this entire file into Supabase -> SQL Editor -> New Query -> Run
 -- ============================================================================
 
--- 1. User Profiles (remembers Unit Size, Display Name & Theme across devices)
+-- 1. User Profiles (remembers Unit Size, Display Name, Theme & Saved Sport Filters across devices)
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text,
   unit_size numeric,
   theme text not null default 'light',
+  saved_filters jsonb,
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists saved_filters jsonb;
 
 alter table public.profiles enable row level security;
 

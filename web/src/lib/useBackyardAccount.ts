@@ -9,6 +9,12 @@ import {
 import type { ParlayLeg, TrackedPlay } from "@/lib/canvasCards";
 import type { EuroMatchup } from "@/lib/soccerTypes";
 import {
+  mergeSavedFilters,
+  readSavedFiltersLocal,
+  SAVED_FILTERS_EVENT,
+  writeSavedFiltersLocal,
+} from "@/lib/savedFilters";
+import {
   clearAllUserPlays,
   deleteUserPlay,
   fetchUserPlays,
@@ -217,6 +223,23 @@ export function useBackyardAccount(initialSoccerResults?: EuroMatchup[]) {
           setLocalTheme(profile.theme);
         }
 
+        // Sync Saved Sport Filters (merge cloud + local guest filters)
+        const localFilters = readSavedFiltersLocal();
+        const mergedFilters = mergeSavedFilters(profile?.saved_filters, localFilters);
+        const hasAnyFilters =
+          Object.keys(mergedFilters.defaults).length > 0 ||
+          mergedFilters.presets.length > 0;
+        if (hasAnyFilters) {
+          writeSavedFiltersLocal(mergedFilters, false);
+          if (
+            !profile?.saved_filters &&
+            (Object.keys(localFilters.defaults).length > 0 ||
+              localFilters.presets.length > 0)
+          ) {
+            await upsertUserProfile(u.id, { saved_filters: mergedFilters });
+          }
+        }
+
         // Merge local guest plays + cloud plays cleanly without duplicates
         let localGuestPlays: TrackedPlay[] = [];
         try {
@@ -279,6 +302,30 @@ export function useBackyardAccount(initialSoccerResults?: EuroMatchup[]) {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  // Sync saved sport filters to Supabase whenever saved while logged in
+  useEffect(() => {
+    if (!user) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onFiltersChange = (evt: Event) => {
+      const custom = evt as CustomEvent<{ syncCloud?: boolean }>;
+      if (custom.detail && custom.detail.syncCloud === false) return;
+      if (timer) clearTimeout(timer);
+      const uid = user.id;
+      timer = setTimeout(() => {
+        setSyncStatus("syncing");
+        const latest = readSavedFiltersLocal();
+        void upsertUserProfile(uid, { saved_filters: latest }).then((ok) =>
+          setSyncStatus(ok ? "synced" : "idle")
+        );
+      }, 450);
+    };
+    window.addEventListener(SAVED_FILTERS_EVENT, onFiltersChange);
+    return () => {
+      window.removeEventListener(SAVED_FILTERS_EVENT, onFiltersChange);
+      if (timer) clearTimeout(timer);
+    };
+  }, [user]);
 
   const syncPlayToCloud = (play: TrackedPlay) => {
     if (!user) return;

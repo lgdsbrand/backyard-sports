@@ -332,6 +332,7 @@ export default function BackyardSportsApp({
             parlayMode={parlayMode}
             parlayCount={parlayLegs.length}
             onToggleParlayMode={() => setParlayMode((v) => !v)}
+            cloudSignedIn={Boolean(account.user)}
           />
         )}
 
@@ -341,6 +342,7 @@ export default function BackyardSportsApp({
             unitSize={account.unitSize}
             activeCheckedIds={activeCheckedIds}
             onTogglePlay={handleTogglePlay}
+            cloudSignedIn={Boolean(account.user)}
           />
         )}
 
@@ -356,6 +358,7 @@ export default function BackyardSportsApp({
             activeCheckedIds={activeCheckedIds}
             onTogglePlay={handleTogglePlay}
             onLoadParlayLegs={handleLoadParlayLegs}
+            cloudSignedIn={Boolean(account.user)}
           />
         )}
       </main>
