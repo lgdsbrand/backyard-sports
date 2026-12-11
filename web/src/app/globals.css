@@ -8102,6 +8102,225 @@ html[data-theme="dark"] .bot-bullet-txt {
   }
 }
 
+/* ============================================================================
+   SPICED-UP ROTATING NEON LIGHT "BOT SUMMARY" BUTTON
+   ============================================================================ */
+
+.card-action-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+@keyframes botNeonOrbit {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes botSparkPulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+    text-shadow: 0 0 14px rgba(52, 211, 153, 1);
+  }
+}
+
+@keyframes botFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bot-summary-reveal {
+  animation: botFadeSlideIn 0.2s ease-out;
+}
+
+.bot-neon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+  isolation: isolate;
+  box-shadow:
+    0 0 12px rgba(6, 182, 212, 0.36),
+    0 0 22px rgba(16, 185, 129, 0.2),
+    0 2px 6px rgba(7, 18, 34, 0.25);
+  transition: transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+.bot-neon-btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.58),
+    0 0 30px rgba(52, 211, 153, 0.34),
+    0 4px 12px rgba(7, 18, 34, 0.32);
+}
+
+.bot-neon-btn.tone-strong {
+  box-shadow:
+    0 0 13px rgba(16, 185, 129, 0.44),
+    0 0 24px rgba(34, 211, 238, 0.24),
+    0 2px 6px rgba(7, 18, 34, 0.25);
+}
+
+.bot-neon-btn.tone-strong:hover {
+  box-shadow:
+    0 0 20px rgba(52, 211, 153, 0.66),
+    0 0 34px rgba(34, 211, 238, 0.38);
+}
+
+.bot-neon-btn.tone-caution {
+  box-shadow:
+    0 0 13px rgba(245, 158, 11, 0.46),
+    0 0 24px rgba(251, 113, 133, 0.24),
+    0 2px 6px rgba(7, 18, 34, 0.25);
+}
+
+.bot-neon-btn.tone-caution:hover {
+  box-shadow:
+    0 0 20px rgba(251, 191, 36, 0.68),
+    0 0 34px rgba(251, 113, 133, 0.38);
+}
+
+/* Spinning conic-gradient neon beam racing around perimeter */
+.bot-neon-beam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    rgba(6, 182, 212, 0.12) 0deg,
+    #22d3ee 48deg,
+    #34d399 102deg,
+    #a855f7 156deg,
+    rgba(6, 182, 212, 0.1) 215deg,
+    #38bdf8 285deg,
+    #34d399 332deg,
+    rgba(6, 182, 212, 0.12) 360deg
+  );
+  animation: botNeonOrbit 2.4s linear infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bot-neon-btn.tone-strong .bot-neon-beam {
+  background: conic-gradient(
+    from 0deg,
+    rgba(16, 185, 129, 0.15) 0deg,
+    #34d399 55deg,
+    #22d3ee 120deg,
+    #a3e635 175deg,
+    rgba(16, 185, 129, 0.12) 230deg,
+    #10b981 300deg,
+    #38bdf8 345deg,
+    rgba(16, 185, 129, 0.15) 360deg
+  );
+}
+
+.bot-neon-btn.tone-caution .bot-neon-beam {
+  background: conic-gradient(
+    from 0deg,
+    rgba(245, 158, 11, 0.15) 0deg,
+    #fbbf24 55deg,
+    #fb7185 120deg,
+    #38bdf8 180deg,
+    rgba(245, 158, 11, 0.12) 240deg,
+    #f59e0b 305deg,
+    #fde047 345deg,
+    rgba(245, 158, 11, 0.15) 360deg
+  );
+}
+
+.bot-neon-inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #071224 0%, #0d1e38 100%);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  transition: background 0.16s ease;
+}
+
+.bot-neon-btn:hover .bot-neon-inner,
+.bot-neon-btn.is-open .bot-neon-inner {
+  background: linear-gradient(135deg, #0b1c36 0%, #122b4f 100%);
+}
+
+.bot-neon-spark {
+  color: #38bdf8;
+  font-size: 12px;
+  line-height: 1;
+  animation: botSparkPulse 2s ease-in-out infinite;
+}
+
+.bot-neon-btn.tone-strong .bot-neon-spark {
+  color: #34d399;
+}
+
+.bot-neon-btn.tone-caution .bot-neon-spark {
+  color: #fbbf24;
+}
+
+.bot-neon-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.bot-neon-dot.dot-strong {
+  background: #34d399;
+  color: #34d399;
+}
+
+.bot-neon-dot.dot-caution {
+  background: #fbbf24;
+  color: #fbbf24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-neon-beam,
+  .bot-neon-spark,
+  .bot-summary-reveal {
+    animation: none;
+  }
+}
+
+
 
 
 

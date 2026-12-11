@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useMemo, useState } from "react";
-import { BotSummaryCard } from "./BotSummaryCard";
+import { BotSummaryCard, BotSummaryNeonButton } from "./BotSummaryCard";
 import {
   CalibrationChart,
   CategoryAblationChart,
@@ -319,6 +319,7 @@ function GameCard({
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [detailsTab, setDetailsTab] = useState<DetailsSubTab>("h2h");
+  const [botOpen, setBotOpen] = useState(false);
   const botSummary = useMemo(() => buildNhlBotSummary(game, injuries), [game, injuries]);
 
   const homeFav = game.homeWinProb >= 50;
@@ -650,9 +651,6 @@ function GameCard({
           <GoalieSideBlock goalie={game.homeGoalie} side="home" />
         </div>
 
-        {/* Daily Bot Summary (Model, Goalies, Key Injuries, L5 Form & B2B Fatigue) */}
-        <BotSummaryCard summary={botSummary} compact />
-
         {/* Key Model Drivers */}
         {game.keyFactors.length > 0 && (
           <div className="factors-list">
@@ -668,7 +666,7 @@ function GameCard({
           </div>
         )}
 
-        {/* Expandable Details Dropdown Toggle */}
+        {/* Expandable Bot Summary & Matchup Details Controls */}
         <div className="details-toggle-row">
           <span className="mono" style={{ fontSize: "11px", color: "#475569" }}>
             BTTS 2+:{" "}
@@ -677,15 +675,27 @@ function GameCard({
             </strong>{" "}
             · H2H: {game.awayTeam} {h2hSum.awayWins}–{h2hSum.homeWins} {game.homeTeam}
           </span>
-          <button
-            id={`details-btn-${game.gameId}`}
-            type="button"
-            className={`details-btn ${detailsOpen ? "open" : ""}`}
-            onClick={() => setDetailsOpen(!detailsOpen)}
-          >
-            {detailsOpen ? "Hide Matchup Details ▲" : "View Matchup Details ▾"}
-          </button>
+          <div className="card-action-btns">
+            <BotSummaryNeonButton
+              id={`bot-summary-btn-${game.gameId}`}
+              open={botOpen}
+              tone={botSummary.verdictTone}
+              alertCount={botSummary.alerts.length}
+              onClick={() => setBotOpen((v) => !v)}
+            />
+            <button
+              id={`details-btn-${game.gameId}`}
+              type="button"
+              className={`details-btn ${detailsOpen ? "open" : ""}`}
+              onClick={() => setDetailsOpen(!detailsOpen)}
+            >
+              {detailsOpen ? "Hide Matchup Details ▲" : "View Matchup Details ▾"}
+            </button>
+          </div>
         </div>
+
+        {/* On-Demand Expandable Bot Summary Drawer */}
+        {botOpen && <BotSummaryCard summary={botSummary} />}
 
         {/* Screenshot 2 Style Expandable Matchup Details Drawer */}
         {detailsOpen && (

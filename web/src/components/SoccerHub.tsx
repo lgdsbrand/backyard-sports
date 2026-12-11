@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useMemo, useState } from "react";
-import { BotSummaryCard } from "./BotSummaryCard";
+import { BotSummaryCard, BotSummaryNeonButton } from "./BotSummaryCard";
 import { buildSoccerBotSummary } from "@/lib/botSummary";
 import type { SinglePlayMarket, TrackedPlay } from "@/lib/canvasCards";
 import {
@@ -576,6 +576,16 @@ export default function SoccerHub({
   const [standingsLeague, setStandingsLeague] = useState<string>("EPL");
   const [btMarket, setBtMarket] = useState<BacktestMarketTab>("winner");
   const [modalMatch, setModalMatch] = useState<EuroMatchup | null>(null);
+  const [openBotIds, setOpenBotIds] = useState<Set<string>>(() => new Set());
+
+  const toggleBotSummary = (eventId: string) => {
+    setOpenBotIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(eventId)) next.delete(eventId);
+      else next.add(eventId);
+      return next;
+    });
+  };
 
   const filteredPlays = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -922,21 +932,39 @@ export default function SoccerHub({
                       {mkBtn(`soc-${m.event_id}-btts`, "BTTS", "BTTS Yes", null, toPct(pred.btts_prob))}
                     </div>
 
-                    {/* Daily Bot Summary (Model, Starting XI, Last 5, Fatigue & Live Weather) */}
-                    <BotSummaryCard summary={buildSoccerBotSummary(m)} compact />
+                    {(() => {
+                      const botSummary = buildSoccerBotSummary(m);
+                      const isBotOpen = openBotIds.has(m.event_id);
+                      return (
+                        <>
+                          <div className="details-toggle-row">
+                            <span className="mono" style={{ fontSize: "11px", color: "#64748b" }}>
+                              {m.home_lineup?.formation
+                                ? `XI: ${m.home_lineup.formation} vs ${m.away_lineup?.formation || "TBD"}`
+                                : "Formations & Goal Chart"}
+                            </span>
+                            <div className="card-action-btns">
+                              <BotSummaryNeonButton
+                                id={`soc-bot-btn-${m.event_id}`}
+                                open={isBotOpen}
+                                tone={botSummary.verdictTone}
+                                alertCount={botSummary.alerts.length}
+                                onClick={() => toggleBotSummary(m.event_id)}
+                              />
+                              <button
+                                type="button"
+                                className="details-btn"
+                                onClick={() => setModalMatch(m)}
+                              >
+                                Pitch XI, Goal Chart &amp; Details ▸
+                              </button>
+                            </div>
+                          </div>
 
-                    <div className="details-toggle-row">
-                      <span className="mono" style={{ fontSize: "11px", color: "#64748b" }}>
-                        {m.home_lineup?.formation ? `XI: ${m.home_lineup.formation} vs ${m.away_lineup?.formation || "TBD"}` : "Formations & Goal Chart"}
-                      </span>
-                      <button
-                        type="button"
-                        className="details-btn"
-                        onClick={() => setModalMatch(m)}
-                      >
-                        Pitch XI, Goal Chart &amp; Details ▸
-                      </button>
-                    </div>
+                          {isBotOpen && <BotSummaryCard summary={botSummary} />}
+                        </>
+                      );
+                    })()}
                   </div>
                 </article>
               );

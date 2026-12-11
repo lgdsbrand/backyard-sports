@@ -3,6 +3,41 @@
 import React, { useState } from "react";
 import type { GameBotSummary } from "@/lib/botSummary";
 
+export function BotSummaryNeonButton({
+  id,
+  open,
+  tone = "lean",
+  alertCount = 0,
+  onClick,
+}: {
+  id?: string;
+  open: boolean;
+  tone?: "strong" | "lean" | "caution";
+  alertCount?: number;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      id={id}
+      type="button"
+      className={`bot-neon-btn tone-${tone} ${open ? "is-open" : ""}`}
+      onClick={onClick}
+      aria-expanded={open}
+    >
+      <span className="bot-neon-beam" aria-hidden="true" />
+      <span className="bot-neon-inner">
+        <span className="bot-neon-spark" aria-hidden="true">
+          ✦
+        </span>
+        <span>{open ? "Hide Bot Summary" : "Bot Summary"}</span>
+        {!open && alertCount > 0 && (
+          <span className={`bot-neon-dot dot-${tone}`} aria-hidden="true" />
+        )}
+      </span>
+    </button>
+  );
+}
+
 export function BotSummaryCard({
   summary,
   defaultExpanded = false,
@@ -16,7 +51,7 @@ export function BotSummaryCard({
 
   return (
     <div
-      className={`bot-summary-card tone-${summary.verdictTone} ${
+      className={`bot-summary-card bot-summary-reveal tone-${summary.verdictTone} ${
         compact ? "is-compact" : ""
       }`}
     >
