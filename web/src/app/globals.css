@@ -48,6 +48,15 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100%;
+  width: 100%;
+}
+
+.by-shell {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .mono {
@@ -8363,8 +8372,12 @@ html[data-theme="dark"] .bot-bullet-txt {
   gap: 6px;
   padding-top: 4px;
   padding-bottom: 0;
+  padding-right: 14px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
+  max-width: 100%;
 }
 
 .by-animated-tabs::-webkit-scrollbar {
@@ -8374,6 +8387,8 @@ html[data-theme="dark"] .bot-bullet-txt {
 .by-sport-tab {
   position: relative;
   appearance: none;
+  flex-shrink: 0;
+  scroll-snap-align: start;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -9325,6 +9340,369 @@ html[data-theme="dark"] .hfc-view-btn:hover {
     animation: none;
   }
 }
+
+/* Dark Mode polish for NHL quick-bet-grid & center @ symbol */
+html[data-theme="dark"] .quick-bet-grid {
+  background: var(--bg-subtle);
+  border-color: var(--border-light);
+}
+
+html[data-theme="dark"] .at-symbol-lg {
+  color: #f8fafc;
+}
+
+/* ============================================================================
+   MOBILE RESPONSIVE OVERHAUL (390px–720px: ZERO OVERFLOW + DESKTOP-LIKE NHL)
+   ============================================================================ */
+
+@media (max-width: 720px) {
+  /* 1. Compact Sticky Header so mobile gets maximum screen space */
+  .header-inner {
+    padding: 8px 12px 0 !important;
+  }
+
+  .by-hero-top {
+    padding: 4px 0 8px !important;
+    gap: 8px !important;
+  }
+
+  .by-hero-brand {
+    gap: 10px !important;
+  }
+
+  .by-hero-mark {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    font-size: 16px !important;
+  }
+
+  .by-brand-eyebrow {
+    font-size: 8.5px !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .by-hero-title {
+    font-size: 20px !important;
+  }
+
+  .by-hero-sub {
+    font-size: 11px !important;
+    margin-top: 2px !important;
+  }
+
+  .by-header-right-col {
+    gap: 6px !important;
+    width: 100%;
+  }
+
+  .by-top-utility-row {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .by-profile-btn {
+    max-width: 195px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
+  .by-theme-seg-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .by-header-actions-row {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .by-header-actions-row .parlay-launch-btn,
+  .by-header-actions-row .my-plays-launch-btn {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  /* 2. Readable Horizontal-Swipe Sports Tabs (NEVER smashed!) */
+  .by-animated-tabs {
+    gap: 6px;
+    padding-top: 2px;
+    padding-right: 16px;
+  }
+
+  .by-sport-tab {
+    flex-shrink: 0 !important;
+    padding: 8px 12px 9px !important;
+    font-size: 12px !important;
+    gap: 6px !important;
+  }
+
+  .by-propbot-tab-styled {
+    margin-left: 0 !important;
+  }
+
+  /* 3. Strict 100% Phone-Width Main Container & Zero Grid Blowout */
+  .main-container {
+    padding: 12px 10px 48px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .games-grid,
+  .suggested-grid,
+  .btts-grid,
+  .btts-detail-grid,
+  .two-col,
+  .spotlight-banner,
+  .hub-hero-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .game-card,
+  .panel,
+  .suggested-panel,
+  .btts-panel,
+  .s2-details-wrap,
+  .nhl-subnav,
+  .soc-subnav-bar,
+  .date-bar,
+  .rules-bar,
+  .controls-bar {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .game-card-head {
+    padding: 9px 11px !important;
+    gap: 6px !important;
+  }
+
+  .game-card-body {
+    padding: 11px 10px !important;
+    gap: 10px !important;
+  }
+
+  /* Swipeable sub-nav bars on NHL & Soccer */
+  .nhl-subnav,
+  .pp-subview-pills,
+  .s2-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none;
+  }
+
+  .nhl-subnav::-webkit-scrollbar,
+  .pp-subview-pills::-webkit-scrollbar,
+  .s2-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nhl-subnav button,
+  .pp-subview-pills button,
+  .s2-tabs button {
+    flex-shrink: 0;
+  }
+
+  /* 4. Desktop-Style LEVEL Side-by-Side NHL Matchup Row on Mobile! */
+  .matchup-row-centered {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 138px) minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 6px !important;
+  }
+
+  .team-col {
+    min-width: 0;
+    gap: 3px !important;
+  }
+
+  .team-logo-lg {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .team-col-name {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    gap: 3px !important;
+    flex-wrap: wrap !important;
+    word-break: break-word;
+  }
+
+  .team-col-meta {
+    font-size: 9px !important;
+    line-height: 1.25 !important;
+  }
+
+  .pick-tag,
+  .b2b-tag {
+    font-size: 8px !important;
+    padding: 1px 4px !important;
+  }
+
+  .center-records-col {
+    min-width: 0;
+    gap: 4px !important;
+  }
+
+  .at-symbol-lg {
+    font-size: 20px !important;
+  }
+
+  .center-rec-row {
+    padding: 2px 5px !important;
+    gap: 3px !important;
+    font-size: 9.5px !important;
+  }
+
+  .center-rec-lbl {
+    font-size: 8px !important;
+  }
+
+  /* 5. Level Side-by-Side Goalies & Compact 3-Column Odds + Quick Bet Grid */
+  .goalie-strip {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 8px !important;
+  }
+
+  .goalie-divider {
+    display: block !important;
+    font-size: 8px !important;
+    letter-spacing: 0.04em !important;
+    padding: 0 2px !important;
+  }
+
+  .goalie-side {
+    min-width: 0;
+    gap: 6px !important;
+  }
+
+  .goalie-side.home {
+    flex-direction: row-reverse !important;
+    text-align: right !important;
+  }
+
+  .goalie-side.home .goalie-name-row {
+    justify-content: flex-end !important;
+  }
+
+  .goalie-avatar {
+    width: 28px !important;
+    height: 28px !important;
+    flex-shrink: 0;
+  }
+
+  .goalie-name {
+    font-size: 10.5px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .goalie-stats {
+    font-size: 9px !important;
+  }
+
+  .odds-compare-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    padding: 8px 8px !important;
+  }
+
+  .odds-col {
+    min-width: 0;
+  }
+
+  .odds-col-lbl {
+    font-size: 8.5px !important;
+  }
+
+  .odds-col-val {
+    font-size: 10.5px !important;
+    word-break: break-word;
+  }
+
+  .odds-col-sub {
+    font-size: 9px !important;
+  }
+
+  .quick-bet-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    padding: 8px 7px !important;
+  }
+
+  .quick-bet-col {
+    min-width: 0;
+    gap: 4px !important;
+  }
+
+  .quick-bet-btn {
+    padding: 5px 5px !important;
+    font-size: 9.5px !important;
+    gap: 3px !important;
+  }
+
+  .quick-bet-btn .plus-icon {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 11px !important;
+    flex-shrink: 0;
+  }
+
+  .details-toggle-row {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .btts-inline-ctrl {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .card-action-btns {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .card-action-btns .bot-neon-btn,
+  .card-action-btns .details-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  /* Tables always scroll cleanly inside their wrapper, never stretching body */
+  .s2-table-wrap,
+  .table-wrap,
+  .pp-table-wrap {
+    overflow-x: auto !important;
+    max-width: 100% !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Home Top Matchups header band tighter on mobile */
+  .home-featured-band {
+    padding: 16px 14px 66px;
+  }
+
+  .home-featured-title {
+    font-size: 20px;
+  }
+
+  .home-ticker-lead {
+    padding: 0 9px;
+    font-size: 9.5px;
+  }
+}
+
 
 
 
