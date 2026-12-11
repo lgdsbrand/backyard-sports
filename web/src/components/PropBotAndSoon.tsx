@@ -5,7 +5,15 @@ import React, { useEffect, useMemo, useState } from "react";
 import type { TrackedPlay } from "@/lib/canvasCards";
 import type { PlayerPropRow, PlayerPropsPayload } from "@/lib/types";
 
-export type UpcomingSportKey = "nfl" | "nba" | "mlb" | "cfb" | "cbb" | "golf" | "ufc";
+export type UpcomingSportKey =
+  | "nfl"
+  | "nba"
+  | "mlb"
+  | "cfb"
+  | "cbb"
+  | "golf"
+  | "ufc"
+  | "tennis";
 
 interface SportRoadmap {
   key: UpcomingSportKey;
@@ -88,6 +96,16 @@ const SPORT_ROADMAPS: Record<UpcomingSportKey, SportRoadmap> = {
     markets: ["Fight Moneyline", "Method of Victory (KO/Sub/Dec)", "Over/Under Rounds", "Fight Goes to Decision"],
     models: ["Walk-Forward Fighter Elo + Style Matchup Model", "Finish-Rate Hazard Survival Model", "Significant Strikes & Takedown Prop Projector"],
     dataSources: ["UFCStats Round-by-Round Data", "ESPN DraftKings Fight Night Odds", "Weigh-In & Camp Intel"],
+  },
+  tennis: {
+    key: "tennis",
+    badge: "TENNIS",
+    title: "ATP & WTA Tour Tennis Analytics",
+    subtitle: "Surface-adjusted Elo (Hard / Clay / Grass), hold & break-point efficiency, Aces & Total Games spreads",
+    accent: "#65a30d",
+    markets: ["Match Moneyline", "Game & Set Spreads", "Over/Under Total Games", "Player Aces & Break Props", "Tournament Outrights"],
+    models: ["Surface-Specific Walk-Forward Elo Engine", "Serve-Hold vs Return-Break Markov Match Simulator", "Fatigue & Court-Speed Totals Model"],
+    dataSources: ["ATP & WTA Match Charting Logs", "ESPN DraftKings Live Match Odds", "Court Speed & Outdoor Wind Feed"],
   },
 };
 

@@ -12,6 +12,7 @@ import {
   type UpcomingSportKey,
 } from "./PropBotAndSoon";
 import SoccerHub from "./SoccerHub";
+import { SportLogo, type SportLogoKey } from "./SportLogo";
 import type { ParlayLeg, TrackedPlay } from "@/lib/canvasCards";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
 import type {
@@ -39,6 +40,7 @@ const UPCOMING_SPORT_TABS: Array<{ id: UpcomingSportKey; label: string }> = [
   { id: "cbb", label: "CBB" },
   { id: "golf", label: "Golf" },
   { id: "ufc", label: "UFC" },
+  { id: "tennis", label: "Tennis" },
 ];
 
 const UPCOMING_SPORT_SET = new Set<string>(UPCOMING_SPORT_TABS.map((t) => t.id));
@@ -152,7 +154,10 @@ export default function BackyardSportsApp({
     setPlaysModalOpen(true);
   };
 
-  const handleNavigate = (sport: "nhl" | "soccer", nhlInitialTab?: "predictions" | "props") => {
+  const handleNavigate = (
+    sport: SportLogoKey | "propbot",
+    nhlInitialTab?: "predictions" | "props"
+  ) => {
     if (sport === "nhl" && nhlInitialTab) {
       setNhlNavState((prev) => ({ tab: nhlInitialTab, seq: prev.seq + 1 }));
     }
@@ -233,52 +238,63 @@ export default function BackyardSportsApp({
             </div>
           </div>
 
-          {/* Primary Multi-Sport Switcher Bar */}
-          <nav className="tab-nav by-sport-nav" aria-label="Sports switcher">
+          {/* Dressed-Up Animated Multi-Sport Tabs Bar with League Logos */}
+          <nav className="tab-nav by-sport-nav by-animated-tabs" aria-label="Sports switcher">
             <button
               id="sport-tab-hub"
               type="button"
-              className={`tab-btn ${activeSport === "hub" ? "active" : ""}`}
+              className={`by-sport-tab ${activeSport === "hub" ? "active" : ""}`}
               onClick={() => setActiveSport("hub")}
             >
-              All Sports
+              <span className="by-tab-emoji" aria-hidden="true">🏠</span>
+              <span>Home</span>
             </button>
+
             <button
               id="sport-tab-nhl"
               type="button"
-              className={`tab-btn ${activeSport === "nhl" ? "active" : ""}`}
+              className={`by-sport-tab is-live-tab ${activeSport === "nhl" ? "active" : ""}`}
               onClick={() => setActiveSport("nhl")}
             >
-              NHL
-              <span className="nav-live-dot" title="Live" />
+              <SportLogo sport="nhl" size={17} />
+              <span>NHL</span>
+              <span className="nav-live-dot nav-live-pulse" title="Live" />
             </button>
+
             <button
               id="sport-tab-soccer"
               type="button"
-              className={`tab-btn ${activeSport === "soccer" ? "active" : ""}`}
+              className={`by-sport-tab is-live-tab ${activeSport === "soccer" ? "active" : ""}`}
               onClick={() => setActiveSport("soccer")}
             >
-              Soccer
-              <span className="nav-live-dot" title="Live" />
+              <SportLogo sport="soccer" size={17} />
+              <span>Soccer</span>
+              <span className="nav-live-dot nav-live-pulse" title="Live" />
             </button>
+
             {UPCOMING_SPORT_TABS.map((sp) => (
               <button
                 key={sp.id}
                 id={`sport-tab-${sp.id}`}
                 type="button"
-                className={`tab-btn ${activeSport === sp.id ? "active" : ""}`}
+                className={`by-sport-tab ${activeSport === sp.id ? "active" : ""}`}
                 onClick={() => setActiveSport(sp.id)}
               >
-                {sp.label}
+                <SportLogo sport={sp.id} size={17} />
+                <span>{sp.label}</span>
               </button>
             ))}
+
             <button
               id="sport-tab-propbot"
               type="button"
-              className={`tab-btn by-propbot-tab ${activeSport === "propbot" ? "active" : ""}`}
+              className={`by-sport-tab by-propbot-tab-styled ${
+                activeSport === "propbot" ? "active" : ""
+              }`}
               onClick={() => setActiveSport("propbot")}
             >
-              ⚡ PropBot
+              <span aria-hidden="true">⚡</span>
+              <span>PropBot</span>
             </button>
           </nav>
         </div>
@@ -289,6 +305,7 @@ export default function BackyardSportsApp({
           <AllSportsHub
             nhlPredictions={nhlPredictions}
             nhlSnapshot={nhlSnapshot}
+            nhlInjuriesByGameId={nhlInjuriesByGameId}
             soccerSnapshot={soccerSnapshot}
             unitSize={account.unitSize}
             activeCheckedIds={activeCheckedIds}

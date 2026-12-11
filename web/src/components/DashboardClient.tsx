@@ -668,13 +668,49 @@ function GameCard({
 
         {/* Expandable Bot Summary & Matchup Details Controls */}
         <div className="details-toggle-row">
-          <span className="mono" style={{ fontSize: "11px", color: "#475569" }}>
-            BTTS 2+:{" "}
-            <strong style={{ color: game.btts2.prob >= 65 ? "#0d8a55" : "#0b192c" }}>
-              {game.btts2.prob.toFixed(1)}%
-            </strong>{" "}
-            · H2H: {game.awayTeam} {h2hSum.awayWins}–{h2hSum.homeWins} {game.homeTeam}
-          </span>
+          <div className="btts-inline-ctrl">
+            <span className="mono" style={{ fontSize: "11px", color: "#475569" }}>
+              BTTS 2+:{" "}
+              <strong style={{ color: game.btts2.prob >= 65 ? "#0d8a55" : "#0b192c" }}>
+                {game.btts2.prob.toFixed(1)}%
+              </strong>
+            </span>
+            {(() => {
+              const bId = `btts-${game.gameId}`;
+              const bAdded = trackedIds.has(bId);
+              return (
+                <button
+                  id={`btts-card-add-${game.gameId}`}
+                  type="button"
+                  className={`mini-add-btn btts-card-plus ${bAdded ? "added" : ""}`}
+                  title={
+                    bAdded
+                      ? "Remove BTTS 2+ from My Plays / Parlay"
+                      : "Add BTTS 2+ to My Plays / Parlay Builder"
+                  }
+                  onClick={() =>
+                    onTogglePlay({
+                      id: bId,
+                      sport: "NHL",
+                      gameId: game.gameId,
+                      date: game.date,
+                      matchup: `${game.awayTeam} @ ${game.homeTeam}`,
+                      market: "BTTS 2+",
+                      sideLabel: `${game.awayTeam}/${game.homeTeam} Both 2+ Goals`,
+                      odds: -155,
+                      modelProb: game.btts2.prob,
+                      units: 1.0,
+                    })
+                  }
+                >
+                  {bAdded ? "✓" : "+"}
+                </button>
+              );
+            })()}
+            <span className="mono" style={{ fontSize: "11px", color: "#475569" }}>
+              · H2H: {game.awayTeam} {h2hSum.awayWins}–{h2hSum.homeWins} {game.homeTeam}
+            </span>
+          </div>
           <div className="card-action-btns">
             <BotSummaryNeonButton
               id={`bot-summary-btn-${game.gameId}`}
