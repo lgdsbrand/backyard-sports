@@ -144,6 +144,8 @@ def run_euro_pipeline(force_refresh: bool = False) -> dict[str, Any]:
             "away_stakes": away_stakes,
             "home_lineup": fx["home_lineup"],
             "away_lineup": fx["away_lineup"],
+            "weather": fx.get("weather"),
+            "injuries": fx.get("injuries") or {"home": [], "away": []},
             "scouting_brief": brief,
             "plays": plays,
         }

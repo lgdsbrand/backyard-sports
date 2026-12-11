@@ -554,6 +554,7 @@ def load_upcoming_fixtures(days_ahead: int = 8, force: bool = False) -> tuple[li
                 "kickoff": ev.get("date", ""),
                 "status": st_type.get("shortDetail", st_type.get("description", "Scheduled")),
                 "venue": (comp.get("venue") or {}).get("fullName", ""),
+                "venue_city": ((comp.get("venue") or {}).get("address") or {}).get("city", ""),
                 "home_team": normalize_team_name(h_team.get("displayName", "")),
                 "away_team": normalize_team_name(a_team.get("displayName", "")),
                 "home_display": h_team.get("displayName", ""),
@@ -653,6 +654,32 @@ def load_upcoming_fixtures(days_ahead: int = 8, force: bool = False) -> tuple[li
 
         fx["home_lineup"] = home_lineup
         fx["away_lineup"] = away_lineup
+
+        # Extract ESPN injuries / absences if present
+        home_inj: list[dict] = []
+        away_inj: list[dict] = []
+        for team_blk in summary.get("injuries") or []:
+            t_obj = team_blk.get("team") or {}
+            tid = str(t_obj.get("id", ""))
+            tname = normalize_team_name(t_obj.get("displayName", ""))
+            target = (
+                home_inj
+                if (tid == fx["home_id"] or tname == fx["home_team"])
+                else (away_inj if (tid == fx["away_id"] or tname == fx["away_team"]) else None)
+            )
+            if target is None:
+                continue
+            for inj in team_blk.get("injuries") or []:
+                ath = inj.get("athlete") or {}
+                pos = (ath.get("position") or {}).get("abbreviation") or (ath.get("position") or {}).get("name") or ""
+                target.append({
+                    "name": ath.get("displayName") or ath.get("fullName") or "Unknown",
+                    "position": str(pos),
+                    "status": str(inj.get("status") or "Out"),
+                    "comment": str(inj.get("shortComment") or ""),
+                })
+        fx["injuries"] = {"home": home_inj, "away": away_inj}
+
         fx.pop("comp_odds", None)
         return fx
 
@@ -666,6 +693,16 @@ def load_upcoming_fixtures(days_ahead: int = 8, force: bool = False) -> tuple[li
                 pass
 
     enriched.sort(key=lambda x: x["kickoff"])
+
+    # Attach live Open-Meteo kickoff-hour weather for upcoming outdoor matches
+    try:
+        from .weather import fetch_weather_for_fixtures
+
+        weather_map = fetch_weather_for_fixtures(enriched)
+        for fx in enriched:
+            fx["weather"] = weather_map.get(str(fx["event_id"]))
+    except Exception as exc:
+        print(f"  [warn] Soccer weather fetch skipped: {exc}")
 
     odds_key = get_optional_odds_api_key()
     if odds_key:

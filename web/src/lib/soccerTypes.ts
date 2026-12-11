@@ -169,6 +169,25 @@ export interface EuroPlay {
   caution: string;
 }
 
+export interface EuroMatchWeather {
+  city: string;
+  temp_f: number;
+  wind_mph: number;
+  gusts_mph: number;
+  precip_mm: number;
+  precip_prob: number;
+  condition: string;
+  impact_level: "high" | "moderate" | "none";
+  betting_lean: string;
+}
+
+export interface EuroInjuryItem {
+  name: string;
+  position: string;
+  status: string;
+  comment?: string;
+}
+
 export interface EuroMatchup {
   event_id: string;
   league: string;
@@ -193,6 +212,8 @@ export interface EuroMatchup {
   away_stakes: EuroStakesInfo;
   home_lineup: EuroLineup;
   away_lineup: EuroLineup;
+  weather?: EuroMatchWeather | null;
+  injuries?: { home: EuroInjuryItem[]; away: EuroInjuryItem[] };
   scouting_brief: { headline: string; bullets: string[] };
   plays: EuroPlay[];
 }

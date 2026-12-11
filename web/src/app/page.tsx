@@ -5,8 +5,10 @@ import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
 import type {
   BacktestPayload,
   FeatureAnalysisPayload,
+  PlayerPropsPayload,
   PowerRankingsPayload,
   PredictionsPayload,
+  PropInjuryItem,
   SnapshotPayload,
 } from "@/lib/types";
 
@@ -23,6 +25,21 @@ export default function HomePage() {
   const nhlPowerRankings = readJson<PowerRankingsPayload>("nhl", "power_rankings.json");
   const soccerSnapshot = readJson<EuroDashboardSnapshot>("soccer", "snapshot.json");
 
+  const nhlInjuriesByGameId: Record<
+    number,
+    { away: PropInjuryItem[]; home: PropInjuryItem[] }
+  > = {};
+  try {
+    const propsData = readJson<PlayerPropsPayload>("nhl", "player_props.json");
+    for (const g of propsData.games || []) {
+      if (g.injuries) {
+        nhlInjuriesByGameId[g.gameId] = g.injuries;
+      }
+    }
+  } catch {
+    // optional if player_props.json not generated yet
+  }
+
   return (
     <BackyardSportsApp
       nhlPredictions={nhlPredictions}
@@ -30,6 +47,7 @@ export default function HomePage() {
       nhlBacktest={nhlBacktest}
       nhlFeatureAnalysis={nhlFeatureAnalysis}
       nhlPowerRankings={nhlPowerRankings}
+      nhlInjuriesByGameId={nhlInjuriesByGameId}
       soccerSnapshot={soccerSnapshot}
     />
   );

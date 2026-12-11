@@ -2,6 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useMemo, useState } from "react";
+import { BotSummaryCard } from "./BotSummaryCard";
+import { buildSoccerBotSummary } from "@/lib/botSummary";
 import type { SinglePlayMarket, TrackedPlay } from "@/lib/canvasCards";
 import {
   EURO_LEAGUES,
@@ -385,6 +387,9 @@ function SoccerMatchModal({
                   <small>xG {pred.expected_away_goals.toFixed(2)}</small>
                 </div>
               </div>
+
+              {/* Expanded Bot Summary with Weather, Starting XI, Injuries & Rest */}
+              <BotSummaryCard summary={buildSoccerBotSummary(match)} defaultExpanded />
 
               {/* Quick + Bet Buttons */}
               <div className="soc-quick-grid-modal">
@@ -916,6 +921,9 @@ export default function SoccerHub({
                       {mkBtn(`soc-${m.event_id}-u25`, "Over/Under", `Under ${m.vegas?.ou_line ?? 2.5}`, m.vegas?.under_ml, Math.round((100 - toPct(pred.over_25_prob)) * 10) / 10)}
                       {mkBtn(`soc-${m.event_id}-btts`, "BTTS", "BTTS Yes", null, toPct(pred.btts_prob))}
                     </div>
+
+                    {/* Daily Bot Summary (Model, Starting XI, Last 5, Fatigue & Live Weather) */}
+                    <BotSummaryCard summary={buildSoccerBotSummary(m)} compact />
 
                     <div className="details-toggle-row">
                       <span className="mono" style={{ fontSize: "11px", color: "#64748b" }}>

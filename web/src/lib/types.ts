@@ -626,12 +626,29 @@ export interface TeamDefenseVsPos {
   positions: Record<string, Record<string, DefVsPosStat>>;
 }
 
+export interface PropInjuryImpact {
+  gp: number;
+  gPg?: number;
+  aPg?: number;
+  ptsPg?: number;
+  sogPg?: number;
+  blkPg?: number;
+  hitPg?: number;
+  toiPg?: number;
+  savePct?: number | null;
+  isKeyPlayer: boolean;
+  specialty: string;
+  category: string;
+  impactNote: string;
+}
+
 export interface PropInjuryItem {
   name: string;
   position: string;
   status: string;
   comment: string;
   team: string;
+  impact?: PropInjuryImpact;
 }
 
 export interface PropSlateGame {

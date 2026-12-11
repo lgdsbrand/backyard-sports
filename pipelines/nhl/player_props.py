@@ -1025,6 +1025,130 @@ def generate_player_props(force_fetch: bool = False) -> dict[str, Any]:
             "ga": r["goalsAgainst"],
         }
 
+    # Enrich ESPN injury list with season per-game impact stats & specialty category
+    skater_stats_by_name: dict[str, dict[str, Any]] = {}
+    for r in merged_2026:
+        nk = norm_name(r.get("skaterFullName"))
+        if not nk:
+            continue
+        agg = skater_stats_by_name.setdefault(
+            nk, {"gp": 0, "g": 0, "a": 0, "p": 0, "s": 0, "b": 0, "hi": 0, "toi": 0.0, "pos": r.get("positionCode", "")}
+        )
+        agg["gp"] += 1
+        agg["g"] += r["goals"]
+        agg["a"] += r["assists"]
+        agg["p"] += r["points"]
+        agg["s"] += r["shots"]
+        agg["b"] += r["blocks"]
+        agg["hi"] += r["hits"]
+        agg["toi"] += float(r["toi"])
+
+    goalie_stats_by_name: dict[str, dict[str, Any]] = {}
+    for g in goalie_2026 + goalie_hist:
+        nk = norm_name(g.get("goalieFullName"))
+        if not nk:
+            continue
+        agg = goalie_stats_by_name.setdefault(nk, {"gp": 0, "sv": 0, "sa": 0})
+        agg["gp"] += 1
+        agg["sv"] += int(g.get("saves") or 0)
+        agg["sa"] += int(g.get("shotsAgainst") or 0)
+
+    def _classify_injury_impact(inj: dict[str, Any]) -> dict[str, Any]:
+        nk = norm_name(inj.get("name"))
+        pos = str(inj.get("position") or "").upper()
+        if pos == "G" or (nk in goalie_stats_by_name and nk not in skater_stats_by_name):
+            gs = goalie_stats_by_name.get(nk)
+            sv_pct = round(gs["sv"] / gs["sa"], 3) if (gs and gs["sa"] > 0) else None
+            gp = gs["gp"] if gs else 0
+            return {
+                "gp": gp,
+                "savePct": sv_pct,
+                "isKeyPlayer": True,
+                "specialty": "Goalie Depth",
+                "category": "Goaltending",
+                "impactNote": (
+                    f"Goalie sidelined ({sv_pct:.3f} SV%) — strains tandem depth & increases backup risk."
+                    if sv_pct is not None
+                    else "Goalie sidelined — strains netminding depth & backup workload."
+                ),
+            }
+
+        st = skater_stats_by_name.get(nk)
+        if not st or st["gp"] == 0:
+            is_d = pos == "D"
+            return {
+                "gp": 0,
+                "isKeyPlayer": False,
+                "specialty": "Defenseman" if is_d else "Forward Depth",
+                "category": "Defense" if is_d else "Offensive Depth",
+                "impactNote": (
+                    "Blueline absence trims defensive depth & matchup flexibility."
+                    if is_d
+                    else "Forward absence trims bottom/middle-six scoring & lineup depth."
+                ),
+            }
+
+        gp = st["gp"]
+        g_pg = round(st["g"] / gp, 2)
+        a_pg = round(st["a"] / gp, 2)
+        p_pg = round(st["p"] / gp, 2)
+        s_pg = round(st["s"] / gp, 2)
+        b_pg = round(st["b"] / gp, 2)
+        h_pg = round(st["hi"] / gp, 2)
+        toi_pg = round(st["toi"] / gp, 1)
+        is_d = pos == "D" or st.get("pos") == "D"
+
+        is_key = (
+            p_pg >= 0.48
+            or g_pg >= 0.25
+            or s_pg >= 2.2
+            or toi_pg >= 18.0
+            or (is_d and (b_pg >= 1.5 or toi_pg >= 19.0))
+            or h_pg >= 2.4
+        )
+
+        if g_pg >= 0.32:
+            specialty, category = "Top Goal Scorer", "Goal Scoring"
+            note = f"Averages {g_pg:.2f} G/g & {s_pg:.1f} SOG/g — hurts finishing & team goal ceiling."
+        elif p_pg >= 0.65 and a_pg >= 0.42:
+            specialty, category = "Primary Playmaker", "Offense & Power Play"
+            note = f"Averages {p_pg:.2f} Pts/g ({a_pg:.2f} A/g) — reduces offensive creation & PP tempo."
+        elif s_pg >= 2.5:
+            specialty, category = "Shot Volume Driver", "Shot Volume"
+            note = f"Averages {s_pg:.1f} SOG/g & {p_pg:.2f} Pts/g — cuts team shot pressure & scoring chances."
+        elif is_d and (b_pg >= 1.5 or toi_pg >= 19.5):
+            specialty, category = "Shutdown Defenseman", "Defensive Suppression"
+            note = f"Logs {toi_pg:.1f} TOI/g & {b_pg:.1f} Blk/g — weakens defensive structure & boosts opponent scoring/Over upside."
+        elif h_pg >= 2.3:
+            specialty, category = "Physical Tone-Setter", "Physicality & Forecheck"
+            note = f"Averages {h_pg:.1f} Hits/g — reduces forecheck pressure & physical matchup edge."
+        elif p_pg >= 0.45 or toi_pg >= 16.5:
+            specialty, category = "Top-6 Contributor" if not is_d else "Top-4 Blueliner", "Scoring Depth" if not is_d else "Defense"
+            note = f"Logs {toi_pg:.1f} TOI/g ({p_pg:.2f} Pts/g, {s_pg:.1f} SOG/g) — trims lineup balance."
+        else:
+            specialty, category = "Depth Skater", "Lineup Depth"
+            note = f"Averages {toi_pg:.1f} TOI/g ({p_pg:.2f} Pts/g) — minor depth impact."
+
+        return {
+            "gp": gp,
+            "gPg": g_pg,
+            "aPg": a_pg,
+            "ptsPg": p_pg,
+            "sogPg": s_pg,
+            "blkPg": b_pg,
+            "hitPg": h_pg,
+            "toiPg": toi_pg,
+            "isKeyPlayer": is_key,
+            "specialty": specialty,
+            "category": category,
+            "impactNote": note,
+        }
+
+    for gid_key, iblk in injuries_by_game.items():
+        for side_key in ("away", "home"):
+            for inj_item in iblk.get(side_key, []):
+                inj_item["impact"] = _classify_injury_impact(inj_item)
+
     for game in upcoming_games:
         gid = int(game["gameId"])
         gdate = game["date"]

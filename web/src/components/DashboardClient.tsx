@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useMemo, useState } from "react";
+import { BotSummaryCard } from "./BotSummaryCard";
 import {
   CalibrationChart,
   CategoryAblationChart,
@@ -12,6 +13,7 @@ import {
 } from "./Charts";
 import { DailySnapshotModal } from "./PlayTrackerAndSnapshot";
 import PlayerPropsTab from "./PlayerPropsTab";
+import { buildNhlBotSummary } from "@/lib/botSummary";
 import type { TrackedPlay } from "@/lib/canvasCards";
 import type {
   BacktestPayload,
@@ -22,6 +24,7 @@ import type {
   PowerRankingTeam,
   PredictedGame,
   PredictionsPayload,
+  PropInjuryItem,
   SnapshotPayload,
   SuggestedPlayRules,
   TeamLast10Game,
@@ -44,6 +47,7 @@ interface Props {
   backtest: BacktestPayload;
   featureAnalysis: FeatureAnalysisPayload;
   powerRankings: PowerRankingsPayload;
+  injuriesByGameId?: Record<number, { away: PropInjuryItem[]; home: PropInjuryItem[] }>;
   initialTab?: NhlTabId;
   unitSize: number | null;
   activeCheckedIds: Set<string>;
@@ -302,17 +306,20 @@ function Screenshot2BoxTable({
 
 function GameCard({
   game,
+  injuries,
   unitSize,
   trackedIds,
   onTogglePlay,
 }: {
   game: PredictedGame;
+  injuries?: { away: PropInjuryItem[]; home: PropInjuryItem[] };
   unitSize: number | null;
   trackedIds: Set<string>;
   onTogglePlay: (play: Omit<TrackedPlay, "addedAt" | "status">) => void;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [detailsTab, setDetailsTab] = useState<DetailsSubTab>("h2h");
+  const botSummary = useMemo(() => buildNhlBotSummary(game, injuries), [game, injuries]);
 
   const homeFav = game.homeWinProb >= 50;
   const pickOdds = game.vegas
@@ -642,6 +649,9 @@ function GameCard({
           <div className="goalie-divider">GOALIES</div>
           <GoalieSideBlock goalie={game.homeGoalie} side="home" />
         </div>
+
+        {/* Daily Bot Summary (Model, Goalies, Key Injuries, L5 Form & B2B Fatigue) */}
+        <BotSummaryCard summary={botSummary} compact />
 
         {/* Key Model Drivers */}
         {game.keyFactors.length > 0 && (
@@ -987,6 +997,7 @@ export default function DashboardClient({
   backtest,
   featureAnalysis,
   powerRankings,
+  injuriesByGameId = {},
   initialTab = "predictions",
   unitSize,
   activeCheckedIds,
@@ -1665,6 +1676,7 @@ export default function DashboardClient({
                   <GameCard
                     key={g.gameId}
                     game={g}
+                    injuries={injuriesByGameId[g.gameId]}
                     unitSize={unitSize}
                     trackedIds={activeCheckedIds}
                     onTogglePlay={handleTogglePlay}

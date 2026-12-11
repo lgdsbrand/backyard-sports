@@ -19,6 +19,7 @@ import type {
   FeatureAnalysisPayload,
   PowerRankingsPayload,
   PredictionsPayload,
+  PropInjuryItem,
   SnapshotPayload,
 } from "@/lib/types";
 import { useBackyardAccount } from "@/lib/useBackyardAccount";
@@ -48,6 +49,7 @@ interface Props {
   nhlBacktest: BacktestPayload;
   nhlFeatureAnalysis: FeatureAnalysisPayload;
   nhlPowerRankings: PowerRankingsPayload;
+  nhlInjuriesByGameId: Record<number, { away: PropInjuryItem[]; home: PropInjuryItem[] }>;
   soccerSnapshot: EuroDashboardSnapshot;
 }
 
@@ -57,6 +59,7 @@ export default function BackyardSportsApp({
   nhlBacktest,
   nhlFeatureAnalysis,
   nhlPowerRankings,
+  nhlInjuriesByGameId,
   soccerSnapshot,
 }: Props) {
   const [activeSport, setActiveSport] = useState<SportSection>("hub");
@@ -302,6 +305,7 @@ export default function BackyardSportsApp({
             backtest={nhlBacktest}
             featureAnalysis={nhlFeatureAnalysis}
             powerRankings={nhlPowerRankings}
+            injuriesByGameId={nhlInjuriesByGameId}
             initialTab={nhlNavState.tab}
             unitSize={account.unitSize}
             activeCheckedIds={activeCheckedIds}
