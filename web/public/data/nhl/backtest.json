@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T03:58:03Z",
+  "generatedAt": "2026-12-12T16:55:47Z",
   "evalSeasons5yr": [
     "2021-22",
     "2022-23",
@@ -17,11 +17,11 @@
       "accuracy5yr": 53.72,
       "auc5yr": 0.4918,
       "games5yr": 6560,
-      "logLoss2026": 0.69279,
-      "brier2026": 0.24982,
-      "accuracy2026": 52.06,
+      "logLoss2026": 0.69253,
+      "brier2026": 0.24969,
+      "accuracy2026": 52.24,
       "auc2026": 0.5,
-      "games2026": 509
+      "games2026": 513
     },
     {
       "id": "elo_only",
@@ -31,11 +31,11 @@
       "accuracy5yr": 58.58,
       "auc5yr": 0.6212,
       "games5yr": 6560,
-      "logLoss2026": 0.6678,
-      "brier2026": 0.23759,
-      "accuracy2026": 58.74,
-      "auc2026": 0.6283,
-      "games2026": 509
+      "logLoss2026": 0.66718,
+      "brier2026": 0.2373,
+      "accuracy2026": 58.87,
+      "auc2026": 0.629,
+      "games2026": 513
     },
     {
       "id": "logreg_selected",
@@ -45,11 +45,11 @@
       "accuracy5yr": 60.35,
       "auc5yr": 0.6403,
       "games5yr": 6560,
-      "logLoss2026": 0.65929,
-      "brier2026": 0.23344,
-      "accuracy2026": 61.69,
-      "auc2026": 0.652,
-      "games2026": 509
+      "logLoss2026": 0.65869,
+      "brier2026": 0.23322,
+      "accuracy2026": 61.6,
+      "auc2026": 0.6519,
+      "games2026": 513
     },
     {
       "id": "logreg_all56",
@@ -59,11 +59,11 @@
       "accuracy5yr": 59.59,
       "auc5yr": 0.6349,
       "games5yr": 6560,
-      "logLoss2026": 0.65442,
-      "brier2026": 0.23123,
-      "accuracy2026": 60.71,
-      "auc2026": 0.6622,
-      "games2026": 509
+      "logLoss2026": 0.65384,
+      "brier2026": 0.23101,
+      "accuracy2026": 60.62,
+      "auc2026": 0.6621,
+      "games2026": 513
     },
     {
       "id": "lgbm_selected",
@@ -73,11 +73,11 @@
       "accuracy5yr": 59.38,
       "auc5yr": 0.6284,
       "games5yr": 6560,
-      "logLoss2026": 0.66143,
-      "brier2026": 0.23467,
-      "accuracy2026": 58.74,
-      "auc2026": 0.6391,
-      "games2026": 509
+      "logLoss2026": 0.66053,
+      "brier2026": 0.23427,
+      "accuracy2026": 58.67,
+      "auc2026": 0.6402,
+      "games2026": 513
     },
     {
       "id": "ensemble",
@@ -87,11 +87,11 @@
       "accuracy5yr": 60.32,
       "auc5yr": 0.6401,
       "games5yr": 6560,
-      "logLoss2026": 0.65869,
-      "brier2026": 0.23317,
-      "accuracy2026": 61.1,
+      "logLoss2026": 0.65808,
+      "brier2026": 0.23295,
+      "accuracy2026": 61.01,
       "auc2026": 0.6532,
-      "games2026": 509
+      "games2026": 513
     }
   ],
   "seasonBreakdown": [
@@ -179,17 +179,17 @@
       "season": "2026-27",
       "seasonYear": 2026,
       "isCurrentYTD": true,
-      "games": 509,
-      "homeWinRate": 52.1,
-      "ensembleLogLoss": 0.65869,
-      "ensembleAccuracy": 61.1,
+      "games": 513,
+      "homeWinRate": 52.2,
+      "ensembleLogLoss": 0.65808,
+      "ensembleAccuracy": 61.01,
       "ensembleAuc": 0.6532,
-      "ensembleBrier": 0.23317,
-      "selectedLogLoss": 0.65929,
-      "all56LogLoss": 0.65442,
-      "eloLogLoss": 0.6678,
-      "baselineLogLoss": 0.69279,
-      "gainVsBaselineMn": 34.1
+      "ensembleBrier": 0.23295,
+      "selectedLogLoss": 0.65869,
+      "all56LogLoss": 0.65384,
+      "eloLogLoss": 0.66718,
+      "baselineLogLoss": 0.69253,
+      "gainVsBaselineMn": 34.45
     }
   ],
   "calibrationBins": [
@@ -214,8 +214,8 @@
     {
       "binLabel": "40-45%",
       "predictedMean": 42.7,
-      "actualRate": 44.4,
-      "count": 721
+      "actualRate": 44.5,
+      "count": 722
     },
     {
       "binLabel": "45-50%",
@@ -233,7 +233,7 @@
       "binLabel": "55-60%",
       "predictedMean": 57.5,
       "actualRate": 56.1,
-      "count": 994
+      "count": 995
     },
     {
       "binLabel": "60-65%",
@@ -244,8 +244,8 @@
     {
       "binLabel": "65-70%",
       "predictedMean": 67.3,
-      "actualRate": 66.5,
-      "count": 642
+      "actualRate": 66.6,
+      "count": 643
     },
     {
       "binLabel": "70-75%",
@@ -269,7 +269,7 @@
     },
     {
       "tier": "55\u201360% (Lean)",
-      "games": 1715,
+      "games": 1717,
       "avgPredicted": 57.4,
       "actualWinRate": 55.9
     },
@@ -281,7 +281,7 @@
     },
     {
       "tier": "65%+ (High Conviction)",
-      "games": 2076,
+      "games": 2078,
       "avgPredicted": 71.4,
       "actualWinRate": 70.5
     }
