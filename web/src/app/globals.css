@@ -4794,6 +4794,24 @@ table.data-table tbody tr.highlight-row {
   border: 1px solid #fde68a;
 }
 
+.sport-cbb {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.sport-nba {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.sport-tennis {
+  background: #f7fee7;
+  color: #4d7c0f;
+  border: 1px solid #d9f99d;
+}
+
 /* All Sports Hub */
 .hub-root {
   display: flex;
@@ -6223,6 +6241,24 @@ html[data-theme="dark"] .propbot-rank {
   background: rgba(56, 189, 248, 0.16);
   color: #7dd3fc;
   border-color: rgba(56, 189, 248, 0.35);
+}
+
+html[data-theme="dark"] .sport-cbb {
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(14, 165, 233, 0.35);
+}
+
+html[data-theme="dark"] .sport-nba {
+  background: rgba(249, 115, 22, 0.18);
+  color: #fdba74;
+  border-color: rgba(249, 115, 22, 0.35);
+}
+
+html[data-theme="dark"] .sport-tennis {
+  background: rgba(163, 230, 53, 0.16);
+  color: #bef264;
+  border-color: rgba(163, 230, 53, 0.35);
 }
 
 html[data-theme="dark"] .hub-soon-pill,
@@ -12866,6 +12902,1243 @@ html[data-theme="dark"] .propbot-sport-btn.active {
     font-size: 32px;
   }
 }
+
+/* ============================================================================
+   TENNIS HUB (Matches, 5-Market Matrix, H2H, Tourney History, Surface Stats)
+   ============================================================================ */
+
+.ten-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ten-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ten-kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: var(--shadow-card);
+}
+
+.ten-kpi-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ten-kpi-val {
+  font-size: 20px;
+  font-weight: 800;
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.ten-kpi-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.ten-offseason-banner {
+  background: linear-gradient(135deg, rgba(163, 230, 53, 0.14), rgba(14, 165, 233, 0.08));
+  border: 1px solid rgba(101, 163, 13, 0.35);
+  border-radius: var(--radius-md);
+  padding: 11px 16px;
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.ten-inline-link {
+  background: none;
+  border: none;
+  color: #0284c7;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  font-size: 13px;
+}
+
+.ten-controls-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ten-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ten-pill-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ten-filter-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ten-filter-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.ten-filter-pill.active {
+  background: #0b192c;
+  border-color: #0b192c;
+  color: #ffffff;
+}
+
+.ten-matches-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ten-match-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.ten-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ten-card-badges,
+.ten-card-right-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ten-tour-pill,
+.ten-surf-pill,
+.ten-round-pill,
+.ten-bo-pill,
+.ten-h2h-mini,
+.ten-time-pill,
+.ten-final-pill,
+.ten-live-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.ten-tour-atp {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.ten-tour-wta {
+  background: #fce7f3;
+  color: #be185d;
+}
+
+.ten-tour-chall {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.ten-surf-hard {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.ten-surf-clay {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.ten-surf-grass {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ten-surf-pill.sm {
+  font-size: 10.5px;
+  padding: 2px 6px;
+}
+
+.ten-tourney-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.ten-round-pill,
+.ten-bo-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.ten-h2h-mini {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.ten-time-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.ten-final-pill {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.ten-live-pill {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ten-format-note {
+  padding: 7px 16px;
+  font-size: 12px;
+  background: rgba(2, 132, 199, 0.08);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ten-players-head {
+  display: grid;
+  grid-template-columns: 1fr 160px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 18px;
+}
+
+.ten-player-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ten-player-col.right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.ten-p-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ten-p-top.right {
+  justify-content: flex-end;
+}
+
+.ten-rank-pill,
+.ten-ioc,
+.ten-hand-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.ten-pick-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #65a30d;
+  color: #ffffff;
+}
+
+.ten-won-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #0d8a55;
+  color: #ffffff;
+}
+
+.ten-p-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ten-p-name-row.right {
+  justify-content: flex-end;
+}
+
+.ten-p-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.ten-p-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ten-p-meta.right {
+  justify-content: flex-end;
+}
+
+.ten-p-odds-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ten-p-odds-row.right {
+  justify-content: flex-end;
+}
+
+.ten-win-pct {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ten-win-pct.high {
+  color: #0d8a55;
+}
+
+.ten-win-pct.mid {
+  color: #0284c7;
+}
+
+.ten-win-pct.low {
+  color: var(--text-secondary);
+}
+
+.ten-fair-ml,
+.ten-vegas-ml {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.ten-vs-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ten-vs-badge {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.ten-prob-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: var(--bg-subtle);
+}
+
+.ten-prob-a {
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  height: 100%;
+}
+
+.ten-prob-b {
+  background: linear-gradient(90deg, #84cc16, #a3e635);
+  height: 100%;
+}
+
+.ten-grade-chip {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* 5-Market Prediction Matrix */
+.ten-five-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 16px 14px;
+}
+
+.ten-mkt-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ten-mkt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ten-mkt-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.ten-mkt-main {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ten-mkt-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.ten-exact-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.ten-exact-chip {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.ten-set-split-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.ten-set-split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.ten-ss-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ten-ss-prob {
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-left: auto;
+}
+
+.add-play-btn.sm {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* History Summary Strip */
+.ten-history-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-hover);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.ten-hs-lbl {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ten-expand-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ten-expand-btn:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+}
+
+/* Details Drawer */
+.ten-details-drawer {
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-card);
+  padding: 14px 16px 18px;
+}
+
+.ten-det-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ten-det-tab {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ten-det-tab.active {
+  background: #0f52ba;
+  border-color: #0f52ba;
+  color: #ffffff;
+}
+
+.ten-h2h-splits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ten-h2h-split-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ten-h2h-split-box strong {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.ten-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ten-mini-table,
+.ten-stat-table,
+.ten-rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.ten-mini-table th,
+.ten-mini-table td,
+.ten-stat-table th,
+.ten-stat-table td,
+.ten-rank-table th,
+.ten-rank-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-light);
+  text-align: left;
+}
+
+.ten-mini-table th,
+.ten-stat-table th,
+.ten-rank-table th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+}
+
+.ten-stat-table th:first-child,
+.ten-stat-table td:first-child {
+  text-align: right;
+  width: 28%;
+}
+
+.ten-stat-table th:nth-child(2),
+.ten-stat-table td:nth-child(2) {
+  text-align: center;
+  width: 44%;
+}
+
+.ten-stat-table th:last-child,
+.ten-stat-table td:last-child {
+  text-align: left;
+  width: 28%;
+}
+
+.ten-cell-lead {
+  font-weight: 800;
+  color: #0d8a55;
+}
+
+.ten-stat-lbl {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.ten-stat-note {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.ten-surf-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ten-surf-pill-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ten-surf-pill-btn.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.ten-th-two-col,
+.ten-fatigue-grid,
+.ten-ladder-grid,
+.ten-lab-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.ten-th-card,
+.ten-fatigue-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.ten-th-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ten-th-player {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.ten-th-event {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ten-th-summary {
+  text-align: right;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ten-th-rec {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.ten-th-best {
+  color: var(--text-secondary);
+}
+
+.ten-th-editions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ten-th-edition {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.ten-th-ed-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: var(--text-primary);
+}
+
+.ten-th-yr {
+  color: #0284c7;
+}
+
+.ten-th-matches,
+.ten-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ten-th-match-row,
+.ten-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.ten-th-mscore,
+.ten-rec-score {
+  margin-left: auto;
+  color: var(--text-primary);
+}
+
+.ten-wl-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.ten-wl-pill.win {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ten-wl-pill.loss {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ten-fat-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.ten-sub-h3 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--text-primary);
+}
+
+.ten-sub-h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--text-primary);
+}
+
+.ten-score-bars,
+.ten-perm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ten-score-bar-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.ten-sb-track {
+  height: 8px;
+  background: var(--bg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ten-sb-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #65a30d);
+  border-radius: 999px;
+}
+
+.ten-set1-box,
+.ten-license-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.ten-row-vegas {
+  background: rgba(101, 163, 13, 0.1);
+  font-weight: 700;
+}
+
+.ten-empty-inline {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* Explorer */
+.ten-explorer-panel,
+.ten-rankings-panel,
+.ten-research-panel {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ten-exp-head,
+.ten-rank-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ten-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ten-preset-btn {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ten-preset-btn:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+}
+
+.ten-exp-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ten-exp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ten-exp-field label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ten-exp-preview {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  gap: 16px;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.ten-exp-side h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin: 4px 0;
+}
+
+.ten-exp-side.right {
+  text-align: right;
+}
+
+.ten-exp-pct {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0284c7;
+}
+
+.ten-exp-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ten-exp-mkts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+}
+
+.ten-exp-mkts > div {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ten-exp-mkts span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.ten-exp-mkts strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.ten-load-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.ten-load-btn {
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ten-load-btn.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+/* Research Takeaways */
+.ten-takeaways-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ten-takeaway-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.ten-tk-num {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.ten-perm-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ten-perm-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Dark Mode Overrides for Tennis Hub */
+html[data-theme="dark"] .ten-kpi-card,
+html[data-theme="dark"] .ten-match-card,
+html[data-theme="dark"] .ten-details-drawer {
+  background: #101728;
+  border-color: #23304d;
+}
+
+html[data-theme="dark"] .ten-card-head,
+html[data-theme="dark"] .ten-history-strip {
+  background: #0c1322;
+  border-color: #23304d;
+}
+
+html[data-theme="dark"] .ten-mkt-box,
+html[data-theme="dark"] .ten-th-card,
+html[data-theme="dark"] .ten-fatigue-card,
+html[data-theme="dark"] .ten-h2h-split-box,
+html[data-theme="dark"] .ten-exp-preview,
+html[data-theme="dark"] .ten-takeaway-card,
+html[data-theme="dark"] .ten-set1-box,
+html[data-theme="dark"] .ten-license-note,
+html[data-theme="dark"] .ten-empty-inline,
+html[data-theme="dark"] .ten-filter-pill,
+html[data-theme="dark"] .ten-det-tab,
+html[data-theme="dark"] .ten-surf-pill-btn,
+html[data-theme="dark"] .ten-preset-btn,
+html[data-theme="dark"] .ten-load-btn {
+  background: #0b1120;
+  border-color: #24314f;
+}
+
+html[data-theme="dark"] .ten-th-edition,
+html[data-theme="dark"] .ten-exact-chip,
+html[data-theme="dark"] .ten-round-pill,
+html[data-theme="dark"] .ten-bo-pill,
+html[data-theme="dark"] .ten-time-pill,
+html[data-theme="dark"] .ten-expand-btn,
+html[data-theme="dark"] .ten-exp-mkts > div {
+  background: #141e33;
+  border-color: #2a395c;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .ten-filter-pill.active {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #0b1120;
+}
+
+html[data-theme="dark"] .ten-det-tab.active,
+html[data-theme="dark"] .ten-surf-pill-btn.active,
+html[data-theme="dark"] .ten-load-btn.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .ten-tour-atp {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"] .ten-tour-wta {
+  background: rgba(244, 114, 182, 0.16);
+  color: #f9a8d4;
+}
+
+html[data-theme="dark"] .ten-tour-chall {
+  background: rgba(192, 132, 252, 0.16);
+  color: #d8b4fe;
+}
+
+html[data-theme="dark"] .ten-surf-hard {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .ten-surf-clay {
+  background: rgba(251, 146, 60, 0.18);
+  color: #fdba74;
+}
+
+html[data-theme="dark"] .ten-surf-grass {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+html[data-theme="dark"] .ten-h2h-mini {
+  background: rgba(250, 204, 21, 0.15);
+  color: #fde047;
+}
+
+html[data-theme="dark"] .ten-cell-lead {
+  color: #34d399;
+}
+
+html[data-theme="dark"] .ten-stat-note {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+
+html[data-theme="dark"] .ten-mini-table th,
+html[data-theme="dark"] .ten-stat-table th,
+html[data-theme="dark"] .ten-rank-table th {
+  background: #0b1120;
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .ten-mini-table td,
+html[data-theme="dark"] .ten-stat-table td,
+html[data-theme="dark"] .ten-rank-table td {
+  border-color: #1f2b47;
+}
+
+html[data-theme="dark"] .ten-inline-link {
+  color: #38bdf8;
+}
+
+@media (max-width: 960px) {
+  .ten-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ten-five-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ten-exp-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .ten-kpi-grid,
+  .ten-five-grid,
+  .ten-th-two-col,
+  .ten-fatigue-grid,
+  .ten-ladder-grid,
+  .ten-lab-two-col,
+  .ten-takeaways-grid,
+  .ten-exp-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .ten-players-head,
+  .ten-exp-preview {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .ten-player-col.right,
+  .ten-exp-side.right {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .ten-p-top.right,
+  .ten-p-name-row.right,
+  .ten-p-meta.right,
+  .ten-p-odds-row.right {
+    justify-content: flex-start;
+  }
+
+  .ten-exp-mkts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 
 
 

@@ -9,6 +9,7 @@ import { buildCbbBotSummary, buildNhlBotSummary, buildSoccerBotSummary } from "@
 import type { SinglePlayMarket, TrackedPlay } from "@/lib/canvasCards";
 import type { CbbPredictionsPayload } from "@/lib/cbbTypes";
 import { fmtAmerican, type EuroDashboardSnapshot, type EuroMatchup } from "@/lib/soccerTypes";
+import type { TennisMatchesPayload } from "@/lib/tennisTypes";
 import type {
   PredictedGame,
   PredictionsPayload,
@@ -125,6 +126,7 @@ export default function AllSportsHub({
   nhlInjuriesByGameId,
   soccerSnapshot,
   cbbPredictions,
+  tennisMatches,
   unitSize,
   activeCheckedIds,
   onTogglePlay,
@@ -135,6 +137,7 @@ export default function AllSportsHub({
   nhlInjuriesByGameId: Record<number, { away: PropInjuryItem[]; home: PropInjuryItem[] }>;
   soccerSnapshot: EuroDashboardSnapshot;
   cbbPredictions?: CbbPredictionsPayload;
+  tennisMatches?: TennisMatchesPayload | null;
   unitSize: number | null;
   activeCheckedIds: Set<string>;
   onTogglePlay: (play: Omit<TrackedPlay, "addedAt" | "status">) => void;
@@ -165,6 +168,19 @@ export default function AllSportsHub({
   const upcomingCbbCount = useMemo(
     () => (cbbPredictions?.games || []).filter((g) => g.status !== "final").length,
     [cbbPredictions]
+  );
+
+  const todayTennisCount = useMemo(
+    () =>
+      (tennisMatches?.matches || []).filter(
+        (m) => m.date === (tennisMatches?.todayDate || slateDate) && m.status !== "final"
+      ).length,
+    [tennisMatches, slateDate]
+  );
+
+  const upcomingTennisCount = useMemo(
+    () => (tennisMatches?.summary.upcomingCount ?? 0) + (tennisMatches?.summary.liveCount ?? 0),
+    [tennisMatches]
   );
 
   // Soccer fixtures scheduled for today (ET) — if early/off-day, fall back to next day's fixtures for ticker visibility
@@ -283,7 +299,14 @@ export default function AllSportsHub({
       { key: "cfb", label: "CFB", countToday: 0, live: false, color: "#f59e0b" },
       { key: "golf", label: "Golf", countToday: 0, live: false, color: "#14b8a6" },
       { key: "ufc", label: "UFC", countToday: 0, live: false, color: "#ef4444" },
-      { key: "tennis", label: "Tennis", countToday: 0, live: false, color: "#a3e635" },
+      {
+        key: "tennis",
+        label: "Tennis",
+        countToday: todayTennisCount,
+        upcomingCount: upcomingTennisCount,
+        live: true,
+        color: "#a3e635",
+      },
     ],
     [
       todayNhlGames.length,
@@ -292,6 +315,8 @@ export default function AllSportsHub({
       upcomingCbbCount,
       todaySoccerFixtures.length,
       soccerSnapshot.summary.upcoming_fixtures,
+      todayTennisCount,
+      upcomingTennisCount,
     ]
   );
 

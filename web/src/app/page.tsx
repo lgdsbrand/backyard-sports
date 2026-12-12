@@ -10,6 +10,11 @@ import type {
 import type { NbaPropsPayload } from "@/lib/nbaPropsTypes";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
 import type {
+  TennisMatchesPayload,
+  TennisPlayersPayload,
+  TennisResearchPayload,
+} from "@/lib/tennisTypes";
+import type {
   BacktestPayload,
   FeatureAnalysisPayload,
   PlayerPropsPayload,
@@ -44,6 +49,25 @@ export default function HomePage() {
     nbaProps = null;
   }
 
+  let tennisMatches: TennisMatchesPayload | null = null;
+  let tennisPlayers: TennisPlayersPayload | null = null;
+  let tennisResearch: TennisResearchPayload | null = null;
+  try {
+    tennisMatches = readJson<TennisMatchesPayload>("tennis", "matches.json");
+  } catch {
+    tennisMatches = null;
+  }
+  try {
+    tennisPlayers = readJson<TennisPlayersPayload>("tennis", "players.json");
+  } catch {
+    tennisPlayers = null;
+  }
+  try {
+    tennisResearch = readJson<TennisResearchPayload>("tennis", "research.json");
+  } catch {
+    tennisResearch = null;
+  }
+
   const nhlInjuriesByGameId: Record<
     number,
     { away: PropInjuryItem[]; home: PropInjuryItem[] }
@@ -73,6 +97,9 @@ export default function HomePage() {
       cbbFeatureAnalysis={cbbFeatureAnalysis}
       cbbSnapshot={cbbSnapshot}
       nbaProps={nbaProps}
+      tennisMatches={tennisMatches}
+      tennisPlayers={tennisPlayers}
+      tennisResearch={tennisResearch}
     />
   );
 }

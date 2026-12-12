@@ -568,7 +568,10 @@ export function AuthProfileModal({
                   >
                     <option value="ALL">All Sports</option>
                     <option value="NHL">NHL</option>
+                    <option value="CBB">CBB</option>
                     <option value="SOCCER">Soccer</option>
+                    <option value="NBA">NBA</option>
+                    <option value="TENNIS">Tennis</option>
                     <option value="MULTI">Cross-Sport Parlays</option>
                   </select>
                   <select

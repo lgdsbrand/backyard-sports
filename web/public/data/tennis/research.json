@@ -1,0 +1,369 @@
+{
+ "generatedAt": "2026-12-12T15:56:05Z",
+ "split": {
+  "warmup": "2010\u20132012",
+  "train": "2013\u20132021",
+  "valid": "2022",
+  "test": "2023\u2013Nov 2026",
+  "nTrain": 84326,
+  "nValid": 10827,
+  "nTest": 47941
+ },
+ "winner": {
+  "fullAcc": 65.1,
+  "fullLogloss": 0.6199,
+  "brier": 0.216,
+  "eloAcc": 63.6,
+  "eloLogloss": 0.6384,
+  "rankAcc": 62.4,
+  "rankLogloss": 0.6428,
+  "coinLogloss": 0.6931,
+  "byTour": [
+   {
+    "tour": "WTA",
+    "acc": 66.5,
+    "logloss": 0.6033
+   },
+   {
+    "tour": "ATP Tour",
+    "acc": 65.9,
+    "logloss": 0.6024
+   },
+   {
+    "tour": "Challenger",
+    "acc": 64.1,
+    "logloss": 0.6347
+   }
+  ],
+  "reliability": [
+   {
+    "bucket": "(0.0, 0.3]",
+    "n": 7481,
+    "predPct": 21.4,
+    "actualPct": 22.0
+   },
+   {
+    "bucket": "(0.3, 0.4]",
+    "n": 6805,
+    "predPct": 35.0,
+    "actualPct": 35.3
+   },
+   {
+    "bucket": "(0.4, 0.5]",
+    "n": 9609,
+    "predPct": 45.1,
+    "actualPct": 45.3
+   },
+   {
+    "bucket": "(0.5, 0.6]",
+    "n": 8522,
+    "predPct": 54.9,
+    "actualPct": 54.6
+   },
+   {
+    "bucket": "(0.6, 0.7]",
+    "n": 8506,
+    "predPct": 64.5,
+    "actualPct": 64.7
+   },
+   {
+    "bucket": "(0.7, 0.8]",
+    "n": 4452,
+    "predPct": 75.2,
+    "actualPct": 74.4
+   },
+   {
+    "bucket": "(0.8, 0.9]",
+    "n": 1916,
+    "predPct": 84.9,
+    "actualPct": 84.7
+   },
+   {
+    "bucket": "(0.9, 1.0]",
+    "n": 650,
+    "predPct": 92.9,
+    "actualPct": 93.1
+   }
+  ]
+ },
+ "topFeatures": [
+  {
+   "feature": "d_rpw",
+   "label": "Return Points Won (Opp-Adj, Surface-Blended)",
+   "importance": 0.00841
+  },
+  {
+   "feature": "d_age",
+   "label": "Player Age Gap",
+   "importance": 0.00732
+  },
+  {
+   "feature": "d_pts",
+   "label": "Official Ranking Points",
+   "importance": 0.00564
+  },
+  {
+   "feature": "d_elo",
+   "label": "Blended Elo (50% Overall + 50% Surface)",
+   "importance": 0.00522
+  },
+  {
+   "feature": "elo_p",
+   "label": "Elo Win Probability",
+   "importance": 0.0052
+  },
+  {
+   "feature": "d_spw",
+   "label": "Serve Points Won (Opp-Adj, Surface-Blended)",
+   "importance": 0.00501
+  },
+  {
+   "feature": "d_elo_s",
+   "label": "Surface-Specific Elo",
+   "importance": 0.00228
+  },
+  {
+   "feature": "d_n_serve",
+   "label": "Serve Sample Experience (Surface)",
+   "importance": 0.00196
+  },
+  {
+   "feature": "d_n_surf",
+   "label": "Surface Match Experience",
+   "importance": 0.00134
+  },
+  {
+   "feature": "d_min7",
+   "label": "Fatigue: Minutes Played Last 7 Days",
+   "importance": 0.00067
+  },
+  {
+   "feature": "d_win10",
+   "label": "Recent Form: Last-10 Win Rate",
+   "importance": 0.00061
+  },
+  {
+   "feature": "d_elo_o",
+   "label": "Overall Career Elo",
+   "importance": 0.00055
+  }
+ ],
+ "groupAblation": [
+  {
+   "group": "profile",
+   "label": "Profile & Experience (Age, Ht, Hand, Matches)",
+   "deltaIfRemoved": 0.00355,
+   "onlyAcc": 60.3,
+   "onlyLogloss": 0.6597
+  },
+  {
+   "group": "rank",
+   "label": "Official Rankings & Points",
+   "deltaIfRemoved": 0.00286,
+   "onlyAcc": 62.5,
+   "onlyLogloss": 0.6427
+  },
+  {
+   "group": "serve_return",
+   "label": "Serve & Return Point Quality",
+   "deltaIfRemoved": 0.00202,
+   "onlyAcc": 64.0,
+   "onlyLogloss": 0.6314
+  },
+  {
+   "group": "fatigue",
+   "label": "Schedule Fatigue (7d / 14d Mins & Rest)",
+   "deltaIfRemoved": 0.0011,
+   "onlyAcc": 56.2,
+   "onlyLogloss": 0.68
+  },
+  {
+   "group": "form",
+   "label": "Recent Match Form (L5 / L10)",
+   "deltaIfRemoved": 0.00056,
+   "onlyAcc": 59.2,
+   "onlyLogloss": 0.6658
+  },
+  {
+   "group": "context",
+   "label": "Match Context (Surface, Tier, BO3/BO5, Tour)",
+   "deltaIfRemoved": 0.00052,
+   "onlyAcc": 49.7,
+   "onlyLogloss": 0.6931
+  },
+  {
+   "group": "h2h",
+   "label": "Head-to-Head History",
+   "deltaIfRemoved": 0.00034,
+   "onlyAcc": 53.2,
+   "onlyLogloss": 0.6827
+  },
+  {
+   "group": "serve_detail",
+   "label": "Serve Detail (Aces, DFs, 1st/2nd %)",
+   "deltaIfRemoved": 0.00028,
+   "onlyAcc": 57.1,
+   "onlyLogloss": 0.6787
+  },
+  {
+   "group": "tourney_history",
+   "label": "Tournament History",
+   "deltaIfRemoved": 0.00014,
+   "onlyAcc": 56.9,
+   "onlyLogloss": 0.6728
+  },
+  {
+   "group": "pressure",
+   "label": "Pressure Stats (Hold %, Break %, BP Saved)",
+   "deltaIfRemoved": 5e-05,
+   "onlyAcc": 60.5,
+   "onlyLogloss": 0.6594
+  },
+  {
+   "group": "elo",
+   "label": "Elo Ratings (Overall & Surface)",
+   "deltaIfRemoved": -2e-05,
+   "onlyAcc": 63.6,
+   "onlyLogloss": 0.6342
+  }
+ ],
+ "markovDayForm": {
+  "sigRel": 0.05,
+  "sigTot": 0.035,
+  "bothWinSet": {
+   "baseLogloss": 0.6552,
+   "directLogloss": 0.6473,
+   "markovLogloss": 0.648,
+   "blendLogloss": 0.647,
+   "actualRatePct": 36.3
+  },
+  "totalGames": {
+   "baseMae": 5.46,
+   "directMae": 4.98,
+   "markovMae": 5.02,
+   "blendMae": 4.99
+  },
+  "set1": {
+   "markovLogloss": 0.6445,
+   "matchProbLogloss": 0.6488
+  },
+  "overUnder": [
+   {
+    "key": "bo3_19.5",
+    "bestOf": 3,
+    "line": 19.5,
+    "overRate": 62.8,
+    "baseLogloss": 0.66,
+    "markovLogloss": 0.6546,
+    "directLogloss": 0.6587,
+    "blendLogloss": 0.6494
+   },
+   {
+    "key": "bo3_20.5",
+    "bestOf": 3,
+    "line": 20.5,
+    "overRate": 55.1,
+    "baseLogloss": 0.6879,
+    "markovLogloss": 0.6828,
+    "directLogloss": 0.6924,
+    "blendLogloss": 0.6799
+   },
+   {
+    "key": "bo3_21.5",
+    "bestOf": 3,
+    "line": 21.5,
+    "overRate": 49.7,
+    "baseLogloss": 0.6931,
+    "markovLogloss": 0.6882,
+    "directLogloss": 0.6938,
+    "blendLogloss": 0.6851
+   },
+   {
+    "key": "bo3_22.5",
+    "bestOf": 3,
+    "line": 22.5,
+    "overRate": 42.8,
+    "baseLogloss": 0.6827,
+    "markovLogloss": 0.6785,
+    "directLogloss": 0.687,
+    "blendLogloss": 0.6773
+   },
+   {
+    "key": "bo3_23.5",
+    "bestOf": 3,
+    "line": 23.5,
+    "overRate": 37.8,
+    "baseLogloss": 0.6631,
+    "markovLogloss": 0.6587,
+    "directLogloss": 0.6655,
+    "blendLogloss": 0.6582
+   },
+   {
+    "key": "bo3_24.5",
+    "bestOf": 3,
+    "line": 24.5,
+    "overRate": 36.0,
+    "baseLogloss": 0.6532,
+    "markovLogloss": 0.6484,
+    "directLogloss": 0.6473,
+    "blendLogloss": 0.6466
+   },
+   {
+    "key": "bo5_33.5",
+    "bestOf": 5,
+    "line": 33.5,
+    "overRate": 57.4,
+    "baseLogloss": 0.6821,
+    "markovLogloss": 0.6705,
+    "directLogloss": 0.6633,
+    "blendLogloss": 0.657
+   },
+   {
+    "key": "bo5_35.5",
+    "bestOf": 5,
+    "line": 35.5,
+    "overRate": 51.5,
+    "baseLogloss": 0.6927,
+    "markovLogloss": 0.6814,
+    "directLogloss": 0.6671,
+    "blendLogloss": 0.6674
+   },
+   {
+    "key": "bo5_37.5",
+    "bestOf": 5,
+    "line": 37.5,
+    "overRate": 45.4,
+    "baseLogloss": 0.6889,
+    "markovLogloss": 0.6771,
+    "directLogloss": 0.6624,
+    "blendLogloss": 0.6654
+   },
+   {
+    "key": "bo5_39.5",
+    "bestOf": 5,
+    "line": 39.5,
+    "overRate": 38.5,
+    "baseLogloss": 0.6666,
+    "markovLogloss": 0.6547,
+    "directLogloss": 0.6449,
+    "blendLogloss": 0.6466
+   },
+   {
+    "key": "bo5_41.5",
+    "bestOf": 5,
+    "line": 41.5,
+    "overRate": 31.6,
+    "baseLogloss": 0.6237,
+    "markovLogloss": 0.6127,
+    "directLogloss": 0.603,
+    "blendLogloss": 0.6046
+   }
+  ]
+ },
+ "takeaways": [
+  "Return Points Won (opponent-adjusted, surface-blended) is the #1 predictive stat on the walk-forward test set, outperforming Elo and official rankings alone.",
+  "Serve + Return stats alone achieve 64.0% accuracy vs 63.6% Elo alone and 62.5% rankings alone; adding age, experience, and fatigue pushes accuracy to 65.1% (WTA 66.5%, ATP 65.9%, Challenger 64.1%).",
+  "Head-to-head and career tournament history add almost zero out-of-sample predictive lift once Elo and serve/return quality are known, so we surface them richly as context without letting small-sample noise distort model odds.",
+  "Pure iid Markov chains over-predict competitive 3-setters (47% vs 36% actual) because players have good/bad days. Integrating day-form random effects (\u03c3_rel=0.05, \u03c3_tot=0.035) fixes straight-set rates and aligns total games MAE (4.99 vs 5.46 baseline)."
+ ]
+}

@@ -81,10 +81,24 @@ def parse_score(score: str, best_of: int) -> dict:
     return out
 
 
-def load_matches(from_year: int = 2010) -> pd.DataFrame:
+def load_matches(from_year: int = 2010, include_ongoing: bool = False) -> pd.DataFrame:
     frames = []
+    ongoing_map = {
+        "ongoing_tourneys.csv": "atp",
+        "ch_ongoing_tourney.csv": "chall",
+        "wta_ongoing_tourneys.csv": "wta",
+    }
     for p in sorted(CACHE.glob("*.csv")):
         n = p.name
+        if n in ongoing_map:
+            if not include_ongoing:
+                continue
+            df = pd.read_csv(p, low_memory=False)
+            df["tour"] = ongoing_map[n]
+            df["gender"] = np.where(df["tour"] == "wta", "w", "m")
+            df["_ongoing"] = True
+            frames.append(df)
+            continue
         if n.startswith(("ongoing", "ch_ongoing", "wta_ongoing")):
             continue
         try:
@@ -101,6 +115,7 @@ def load_matches(from_year: int = 2010) -> pd.DataFrame:
         else:
             df["tour"] = "atp"
         df["gender"] = np.where(df["tour"] == "wta", "w", "m")
+        df["_ongoing"] = False
         frames.append(df)
     d = pd.concat(frames, ignore_index=True)
     d = d.dropna(subset=["winner_id", "loser_id", "surface", "tourney_date"]).copy()
@@ -112,7 +127,9 @@ def load_matches(from_year: int = 2010) -> pd.DataFrame:
     d["tourney_dt"] = pd.to_datetime(d["tourney_date"].astype(int).astype(str), format="%Y%m%d", errors="coerce")
     d = d.dropna(subset=["tourney_dt"])
     d["round_ord"] = d["round"].map(ROUND_ORD).fillna(3).astype(int)
-    d["day"] = d["tourney_dt"] + pd.to_timedelta(d["round_ord"].clip(lower=0), unit="D")
+    adj_day = d["tourney_dt"] + pd.to_timedelta(d["round_ord"].clip(lower=0), unit="D")
+    d["day"] = pd.to_datetime(np.where(d["_ongoing"], d["tourney_dt"], adj_day))
+    d = d.drop(columns=["_ongoing"])
     d["tier"] = d["tourney_level"].astype(str).map(TIER).fillna(2).astype(int)
     d = d.drop_duplicates(subset=["tourney_id", "match_num", "winner_id", "loser_id", "round"])
     d = d.sort_values(["day", "tourney_dt", "round_ord", "match_num"], kind="mergesort").reset_index(drop=True)
@@ -302,6 +319,51 @@ class FeatureBuilder:
         pair["elo_p"] = p_elo(pa["elo"], pb["elo"])
         return pa, pb, pair
 
+    def surface_profile(self, gender: str, pid: str) -> dict[str, dict]:
+        """Return Overall, Hard, Clay, and Grass serve/return/Elo stats for UI display."""
+        st = self.players[(gender, pid)]
+        ao = st.acc_o
+        mu_avg = sum(self.mu_spw(gender, s) for s in ("Hard", "Clay", "Grass")) / 3.0
+        pct = lambda x: round(float(x) * 100.0, 1)
+        out: dict[str, dict] = {
+            "Overall": {
+                "elo": round(float(st.elo_o), 1),
+                "matches": int(st.n_o),
+                "servePtsSample": int(round(float(ao[0]))),
+                "spw": pct(self._ratio(ao[1], ao[0], mu_avg, K_SERVE)),
+                "rpw": pct(self._ratio(ao[3], ao[2], 1.0 - mu_avg, K_SERVE)),
+                "ace": pct(self._ratio(ao[4], ao[0], 0.06 if mu_avg > 0.6 else 0.04, K_SERVE)),
+                "df": pct(self._ratio(ao[5], ao[0], 0.028, K_SERVE)),
+                "firstIn": pct(self._ratio(ao[6], ao[0], 0.62, K_SERVE)),
+                "firstWon": pct(self._ratio(ao[7], ao[6], 0.72 if mu_avg > 0.6 else 0.66, K_SERVE)),
+                "secondWon": pct(self._ratio(ao[9], ao[8], 0.53 if mu_avg > 0.6 else 0.48, K_SERVE)),
+                "bpSaved": pct(self._ratio(ao[11], ao[10], 0.62 if mu_avg > 0.6 else 0.55, 60.0)),
+                "bpConv": pct(self._ratio(ao[13], ao[12], 0.38 if mu_avg > 0.6 else 0.45, 60.0)),
+                "hold": pct(self._ratio(ao[15], ao[14], 0.80 if mu_avg > 0.6 else 0.66, 40.0)),
+                "brk": pct(self._ratio(ao[17], ao[16], 0.20 if mu_avg > 0.6 else 0.34, 40.0)),
+            }
+        }
+        for surf in ("Hard", "Clay", "Grass"):
+            mu = self.mu_spw(gender, surf)
+            rates = self._player_rates(st, surf, mu)
+            out[surf] = {
+                "elo": round(float(st.elo_s[surf]), 1),
+                "matches": int(st.n_s[surf]),
+                "servePtsSample": int(round(float(st.acc_s[surf][0]))),
+                "spw": pct(rates["spw"]),
+                "rpw": pct(rates["rpw"]),
+                "ace": pct(rates["ace"]),
+                "df": pct(rates["df"]),
+                "firstIn": pct(rates["first_in"]),
+                "firstWon": pct(rates["first_won"]),
+                "secondWon": pct(rates["second_won"]),
+                "bpSaved": pct(rates["bp_saved"]),
+                "bpConv": pct(rates["bp_conv"]),
+                "hold": pct(rates["hold"]),
+                "brk": pct(rates["brk"]),
+            }
+        return out
+
     # -- update (after the match) ------------------------------------------------------------
     def update(self, row: dict, pw: dict, pl: dict, pair_w: dict, mu: float) -> None:
         g, surf, day = row["gender"], row["surface"], row["day"]
@@ -313,8 +375,6 @@ class FeatureBuilder:
         mins = float(mins) if mins == mins and mins else 95.0
 
         # Elo (retirements still count as a result)
-        for st, won, rd in ((sw, 1.0, resid_w), (sl, 0.0, resid_l)):
-            pass
         eo_w, eo_l = sw.elo_o, sl.elo_o
         es_w, es_l = sw.elo_s[surf], sl.elo_s[surf]
         exp_o = p_elo(eo_w, eo_l)
@@ -711,3 +771,23 @@ class MarkovGrid:
 
     def summarize(self, pa: np.ndarray, pb: np.ndarray, sig_rel: float = 0.0, sig_tot: float = 0.0) -> dict:
         return self.summarize_vec(self.interp_mix(pa, pb, sig_rel, sig_tot) if (sig_rel or sig_tot) else self.interp(pa, pb))
+
+
+def load_grid(best_of: int, art_dir: Path | None = None) -> MarkovGrid:
+    """Load precomputed markov_bo{best_of}.npy from art_dir or compute and cache it."""
+    dest_dir = art_dir or (Path(__file__).parent / "artifacts")
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    fn = dest_dir / f"markov_bo{best_of}.npy"
+    if fn.exists():
+        g = MarkovGrid.__new__(MarkovGrid)
+        g.best_of = best_of
+        g.ps = np.round(np.arange(MarkovGrid.LO, MarkovGrid.HI + 1e-9, MarkovGrid.STEP), 4)
+        need = best_of // 2 + 1
+        g.finals = [(need, k) for k in range(need)] + [(k, need) for k in range(need)]
+        g.K = 1 + len(g.finals) + 1 + GMAX
+        g.tab = np.load(fn)
+        return g
+    g = MarkovGrid(best_of)
+    np.save(fn, g.tab)
+    return g
+

@@ -14,6 +14,7 @@ import {
 } from "./PropBotAndSoon";
 import SoccerHub from "./SoccerHub";
 import { SportLogo, type SportLogoKey } from "./SportLogo";
+import TennisHub from "./TennisHub";
 import type { ParlayLeg, TrackedPlay } from "@/lib/canvasCards";
 import type {
   CbbBacktestPayload,
@@ -23,6 +24,11 @@ import type {
 } from "@/lib/cbbTypes";
 import type { NbaPropsPayload } from "@/lib/nbaPropsTypes";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
+import type {
+  TennisMatchesPayload,
+  TennisPlayersPayload,
+  TennisResearchPayload,
+} from "@/lib/tennisTypes";
 import type {
   BacktestPayload,
   FeatureAnalysisPayload,
@@ -38,6 +44,7 @@ type SportSection =
   | "nhl"
   | "soccer"
   | "cbb"
+  | "tennis"
   | UpcomingSportKey
   | "propbot";
 
@@ -48,7 +55,6 @@ const UPCOMING_SPORT_TABS: Array<{ id: UpcomingSportKey; label: string }> = [
   { id: "cfb", label: "CFB" },
   { id: "golf", label: "Golf" },
   { id: "ufc", label: "UFC" },
-  { id: "tennis", label: "Tennis" },
 ];
 
 const UPCOMING_SPORT_SET = new Set<string>(UPCOMING_SPORT_TABS.map((t) => t.id));
@@ -66,6 +72,9 @@ interface Props {
   cbbFeatureAnalysis: CbbFeatureAnalysisPayload;
   cbbSnapshot: CbbSnapshotPayload;
   nbaProps?: NbaPropsPayload | null;
+  tennisMatches?: TennisMatchesPayload | null;
+  tennisPlayers?: TennisPlayersPayload | null;
+  tennisResearch?: TennisResearchPayload | null;
 }
 
 export default function BackyardSportsApp({
@@ -81,6 +90,9 @@ export default function BackyardSportsApp({
   cbbFeatureAnalysis,
   cbbSnapshot,
   nbaProps,
+  tennisMatches,
+  tennisPlayers,
+  tennisResearch,
 }: Props) {
   const [activeSport, setActiveSport] = useState<SportSection>("hub");
   const [nhlNavState, setNhlNavState] = useState<{ tab: NhlTabId; seq: number }>({
@@ -110,7 +122,9 @@ export default function BackyardSportsApp({
             ? "CBB"
             : play.sport === "NBA"
               ? "NBA"
-              : "NHL";
+              : play.sport === "TENNIS"
+                ? "TENNIS"
+                : "NHL";
       setParlayLegs((prev) => {
         if (prev.some((l) => l.id === play.id)) {
           return prev.filter((l) => l.id !== play.id);
@@ -147,7 +161,9 @@ export default function BackyardSportsApp({
               ? "CBB"
               : item.sport === "NBA"
                 ? "NBA"
-                : "NHL",
+                : item.sport === "TENNIS"
+                  ? "TENNIS"
+                  : "NHL",
         gameId: item.gameId,
         date: item.date,
         matchup: item.matchup,
@@ -202,6 +218,8 @@ export default function BackyardSportsApp({
   const todayCbbCount = cbbPredictions.games.filter(
     (g) => g.date === cbbPredictions.todayDate
   ).length;
+  const tennisActiveCount =
+    (tennisMatches?.summary.upcomingCount ?? 0) + (tennisMatches?.summary.liveCount ?? 0);
 
   return (
     <div className="by-shell">
@@ -221,7 +239,7 @@ export default function BackyardSportsApp({
                 </div>
                 <h1 className="brand-title by-hero-title">Backyard Sports</h1>
                 <div className="brand-sub by-hero-sub">
-                  {todayNhlCount} NHL · {todayCbbCount} CBB Games Today · {soccerSnapshot.summary.upcoming_fixtures} Soccer Fixtures · Auto-Grading &amp; Cross-Sport Parlays
+                  {todayNhlCount} NHL · {todayCbbCount} CBB Games Today · {soccerSnapshot.summary.upcoming_fixtures} Soccer Fixtures · {tennisActiveCount} Tennis Matches · Auto-Grading &amp; Cross-Sport Parlays
                 </div>
               </div>
             </div>
@@ -318,6 +336,17 @@ export default function BackyardSportsApp({
               <span className="nav-live-dot nav-live-pulse" title="Live" />
             </button>
 
+            <button
+              id="sport-tab-tennis"
+              type="button"
+              className={`by-sport-tab is-live-tab ${activeSport === "tennis" ? "active" : ""}`}
+              onClick={() => setActiveSport("tennis")}
+            >
+              <SportLogo sport="tennis" size={17} />
+              <span>Tennis</span>
+              <span className="nav-live-dot nav-live-pulse" title="Live" />
+            </button>
+
             {UPCOMING_SPORT_TABS.map((sp) => (
               <button
                 key={sp.id}
@@ -354,6 +383,7 @@ export default function BackyardSportsApp({
             nhlInjuriesByGameId={nhlInjuriesByGameId}
             soccerSnapshot={soccerSnapshot}
             cbbPredictions={cbbPredictions}
+            tennisMatches={tennisMatches}
             unitSize={account.unitSize}
             activeCheckedIds={activeCheckedIds}
             onTogglePlay={handleTogglePlay}
@@ -402,6 +432,19 @@ export default function BackyardSportsApp({
             snapshot={soccerSnapshot}
             unitSize={account.unitSize}
             activeCheckedIds={activeCheckedIds}
+            onTogglePlay={handleTogglePlay}
+            cloudSignedIn={Boolean(account.user)}
+          />
+        )}
+
+        {activeSport === "tennis" && (
+          <TennisHub
+            matchesPayload={tennisMatches ?? null}
+            playersPayload={tennisPlayers ?? null}
+            researchPayload={tennisResearch ?? null}
+            unitSize={account.unitSize || 0}
+            activeCheckedIds={activeCheckedIds}
+            parlayMode={parlayMode}
             onTogglePlay={handleTogglePlay}
             cloudSignedIn={Boolean(account.user)}
           />

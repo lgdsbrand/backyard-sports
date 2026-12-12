@@ -157,6 +157,9 @@ export function gradeSingleEntry(
   if (entry.sport === "SOCCER" || entry.id.startsWith("soc-")) {
     return gradeSoccerEntry(entry, soccerMap);
   }
+  if (entry.sport === "TENNIS" || entry.sport === "CBB" || entry.sport === "NBA") {
+    return { status: "PENDING" };
+  }
 
   if (!nhlResults) return { status: "PENDING" };
 
@@ -331,7 +334,7 @@ export function autoGradeTrackedPlays(
       const res = gradeSingleEntry(
         {
           id: play.id,
-          sport: play.sport === "SOCCER" ? "SOCCER" : "NHL",
+          sport: play.sport === "MULTI" ? undefined : play.sport,
           gameId: play.gameId,
           market: play.market,
           sideLabel: play.sideLabel,
