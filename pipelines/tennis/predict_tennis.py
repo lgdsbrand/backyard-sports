@@ -766,13 +766,15 @@ def fetch_lta_matches(lta_key: str, existing: list[dict], tourney_surface_map: d
         return None
 
     lta_ok = False
+    seen_lta_ids: set[str] = set()
+    seen_lta_pid_pairs: set[frozenset] = set()
     endpoints = [
-        ("upcoming", "atp", "/matches?status=upcoming&draw=singles&tour=atp&limit=100"),
-        ("upcoming", "wta", "/matches?status=upcoming&draw=singles&tour=wta&limit=100"),
-        ("upcoming", "challenger", "/matches?status=upcoming&draw=singles&tour=challenger&limit=100"),
         ("live", "atp", "/matches?status=live&draw=singles&tour=atp&limit=50"),
         ("live", "wta", "/matches?status=live&draw=singles&tour=wta&limit=50"),
         ("live", "challenger", "/matches?status=live&draw=singles&tour=challenger&limit=50"),
+        ("upcoming", "atp", "/matches?status=upcoming&draw=singles&tour=atp&limit=100"),
+        ("upcoming", "wta", "/matches?status=upcoming&draw=singles&tour=wta&limit=100"),
+        ("upcoming", "challenger", "/matches?status=upcoming&draw=singles&tour=challenger&limit=100"),
     ]
     for st_label, tour_slug, path in endpoints:
         try:
@@ -784,8 +786,13 @@ def fetch_lta_matches(lta_key: str, existing: list[dict], tourney_surface_map: d
             for row in items:
                 if row.get("is_doubles") or row.get("draw") == "doubles":
                     continue
+                lta_mid = str(row.get("id") or "")
+                if lta_mid and lta_mid in seen_lta_ids:
+                    continue
                 pl = row.get("players") or {}
                 p1, p2 = pl.get("p1") or {}, pl.get("p2") or {}
+                pid1, pid2 = p1.get("id"), p2.get("id")
+                pid_pair = frozenset({f"lta:{pid1}", f"lta:{pid2}"}) if (pid1 and pid2) else None
                 n1, n2 = (p1.get("name") or "").strip(), (p2.get("name") or "").strip()
                 if not n1 or not n2 or "/" in n1 or "/" in n2 or "tbd" in n1.lower() or "tbd" in n2.lower():
                     continue
@@ -806,6 +813,13 @@ def fetch_lta_matches(lta_key: str, existing: list[dict], tourney_surface_map: d
 
                 best_of = 5 if (row.get("format") == "BO5" and "next gen" not in tname.lower()) else 3
                 tier_num = 5 if "grand_slam" in tier_str else (4 if "1000" in tier_str or "finals" in tier_str else (3 if "500" in tier_str else (1 if "challenger" in tier_str else 2)))
+
+                if lta_mid:
+                    seen_lta_ids.add(lta_mid)
+                if pid_pair:
+                    if pid_pair in seen_lta_pid_pairs and st_label != "live":
+                        continue
+                    seen_lta_pid_pairs.add(pid_pair)
 
                 dup = find_dup(date_et, n1, n2)
                 if dup:
@@ -828,7 +842,7 @@ def fetch_lta_matches(lta_key: str, existing: list[dict], tourney_surface_map: d
                     continue
 
                 row_obj = {
-                    "matchId": f"lta-{row.get('id')}",
+                    "matchId": f"lta-{lta_mid}",
                     "source": "LiveTennisAPI",
                     "tour": tour_lbl,
                     "gender": gender,
@@ -877,15 +891,26 @@ def fetch_lta_matches(lta_key: str, existing: list[dict], tourney_surface_map: d
                 tour_val = str(row.get("tour") or "")
                 if "doubles" in tour_val.lower() or row.get("status") in ("cancelled", "finished", "completed"):
                     continue
+                lta_mid = str(row.get("match_id") or row.get("id") or "")
+                if lta_mid and lta_mid in seen_lta_ids:
+                    continue
+                pid1, pid2 = row.get("player1_id"), row.get("player2_id")
+                pid_pair = frozenset({f"lta:{pid1}", f"lta:{pid2}"}) if (pid1 and pid2) else None
+                if pid_pair and pid_pair in seen_lta_pid_pairs:
+                    continue
                 n1, n2 = (row.get("player1_name") or "").strip(), (row.get("player2_name") or "").strip()
                 if not n1 or not n2 or "/" in n1 or "/" in n2 or "tbd" in n1.lower() or "tbd" in n2.lower():
                     continue
                 date_et, time_et, iso_utc = format_et_time(row.get("start_time") or row.get("event_date"))
                 if find_dup(date_et, n1, n2):
                     continue
+                if lta_mid:
+                    seen_lta_ids.add(lta_mid)
+                if pid_pair:
+                    seen_lta_pid_pairs.add(pid_pair)
                 tname = (row.get("tournament") or "Challenger").strip()
                 row_obj = {
-                    "matchId": f"lta-fix-{row.get('match_id') or row.get('id')}",
+                    "matchId": f"lta-fix-{lta_mid}",
                     "source": "LiveTennisAPI",
                     "tour": "CHALLENGER",
                     "gender": "w" if row.get("gender") == "women" else "m",
