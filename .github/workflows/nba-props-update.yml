@@ -2,16 +2,20 @@ name: Refresh NBA PropBot, DvP & Daily Cheat Sheet
 
 on:
   schedule:
-    # 1:00 AM EST (06:00 UTC)
-    - cron: "0 6 * * *"
-    # 6:00 AM EST (11:00 UTC)
-    - cron: "0 11 * * *"
-    # 3:00 PM EST (20:00 UTC) — pre-tipoff DraftKings NBA props & injury boosts
-    - cron: "0 20 * * *"
+    # 1:29 AM EST (06:29 UTC)
+    - cron: "29 6 * * *"
+    # 6:29 AM EST (11:29 UTC)
+    - cron: "29 11 * * *"
+    # 3:29 PM EST (20:29 UTC) — pre-tipoff DraftKings NBA props & injury boosts
+    - cron: "29 20 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-nba-props
+  cancel-in-progress: false
 
 jobs:
   update-nba-props:
@@ -35,7 +39,19 @@ jobs:
           git add web/public/data/nba
           if ! git diff --cached --quiet; then
             git commit -m "chore(nba): refresh NBA player props, DvP & daily cheat sheet"
-            git push
+            pushed=0
+            for attempt in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                pushed=1
+                break
+              fi
+              echo "Push rejected (attempt $attempt/5); retrying after rebase..."
+              sleep $((attempt * 5))
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "Failed to push NBA props updates after 5 attempts."
+              exit 1
+            fi
           else
             echo "No NBA props changes to commit."
           fi

@@ -2,16 +2,20 @@ name: Refresh NHL Model, Odds & Player Props
 
 on:
   schedule:
-    # 1:00 AM EST (06:00 UTC) — overnight rollover, East Coast grading & new day's game lines
-    - cron: "0 6 * * *"
-    # 6:00 AM EST (11:00 UTC) — final West Coast / OT grading sweep & morning odds refresh
-    - cron: "0 11 * * *"
-    # 3:00 PM EST (20:00 UTC) — pre-game confirmed starting goalies, line moves & DraftKings player props
-    - cron: "0 20 * * *"
+    # 1:05 AM EST (06:05 UTC) — overnight rollover, East Coast grading & new day's game lines
+    - cron: "5 6 * * *"
+    # 6:05 AM EST (11:05 UTC) — final West Coast / OT grading sweep & morning odds refresh
+    - cron: "5 11 * * *"
+    # 3:05 PM EST (20:05 UTC) — pre-game confirmed starting goalies, line moves & DraftKings player props
+    - cron: "5 20 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-nhl
+  cancel-in-progress: false
 
 jobs:
   update-nhl:
@@ -42,7 +46,19 @@ jobs:
           git add data/nhl/outputs web/public/data/nhl
           if ! git diff --cached --quiet; then
             git commit -m "chore(nhl): refresh predictions, player props & grading results"
-            git push
+            pushed=0
+            for attempt in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                pushed=1
+                break
+              fi
+              echo "Push rejected (attempt $attempt/5); retrying after rebase..."
+              sleep $((attempt * 5))
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "Failed to push NHL updates after 5 attempts."
+              exit 1
+            fi
           else
             echo "No NHL data changes to commit."
           fi

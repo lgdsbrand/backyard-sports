@@ -2,12 +2,16 @@ name: Refresh Soccer Model, Lineups & Odds
 
 on:
   schedule:
-    # 1:15 AM EST (06:15 UTC), 6:15 AM EST (11:15 UTC), 12:15 PM EST (17:15 UTC), 3:15 PM EST (20:15 UTC)
-    - cron: "15 6,11,17,20 * * *"
+    # 1:41 AM EST (06:41 UTC), 6:41 AM EST (11:41 UTC), 12:41 PM EST (17:41 UTC), 3:41 PM EST (20:41 UTC)
+    - cron: "41 6,11,17,20 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-soccer
+  cancel-in-progress: false
 
 jobs:
   update-soccer:
@@ -41,7 +45,19 @@ jobs:
           git add data/soccer/snapshot.json web/public/data/soccer/snapshot.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(soccer): refresh live predictions, lineups & odds"
-            git push
+            pushed=0
+            for attempt in 1 2 3 4 5; do
+              if git pull --rebase --autostash origin main && git push origin main; then
+                pushed=1
+                break
+              fi
+              echo "Push rejected (attempt $attempt/5); retrying after rebase..."
+              sleep $((attempt * 5))
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "Failed to push Soccer updates after 5 attempts."
+              exit 1
+            fi
           else
             echo "No Soccer data changes to commit."
           fi
