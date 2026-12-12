@@ -25,6 +25,7 @@ import type {
 import type { NbaPropsPayload } from "@/lib/nbaPropsTypes";
 import type { EuroDashboardSnapshot } from "@/lib/soccerTypes";
 import type {
+  TennisCalendarPayload,
   TennisMatchesPayload,
   TennisPlayersPayload,
   TennisResearchPayload,
@@ -75,6 +76,7 @@ interface Props {
   tennisMatches?: TennisMatchesPayload | null;
   tennisPlayers?: TennisPlayersPayload | null;
   tennisResearch?: TennisResearchPayload | null;
+  tennisCalendar?: TennisCalendarPayload | null;
 }
 
 export default function BackyardSportsApp({
@@ -93,6 +95,7 @@ export default function BackyardSportsApp({
   tennisMatches,
   tennisPlayers,
   tennisResearch,
+  tennisCalendar,
 }: Props) {
   const [activeSport, setActiveSport] = useState<SportSection>("hub");
   const [nhlNavState, setNhlNavState] = useState<{ tab: NhlTabId; seq: number }>({
@@ -442,6 +445,7 @@ export default function BackyardSportsApp({
             matchesPayload={tennisMatches ?? null}
             playersPayload={tennisPlayers ?? null}
             researchPayload={tennisResearch ?? null}
+            calendarPayload={tennisCalendar ?? null}
             unitSize={account.unitSize || 0}
             activeCheckedIds={activeCheckedIds}
             parlayMode={parlayMode}

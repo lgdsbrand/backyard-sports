@@ -1740,15 +1740,411 @@ def build_research_payload() -> dict:
     }
 
 
+MONTH_NAMES = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _classify_level(is_major: bool, raw_code: str | None, tname: str, tour: str) -> str:
+    tl = (tname or "").lower()
+    rc = (raw_code or "").upper()
+    if is_major or rc == "G" or any(k in tl for k in ("australian open", "roland garros", "french open", "wimbledon", "us open")):
+        return "Grand Slam"
+    if "finals" in tl or rc == "F":
+        return "Finals"
+    if tour == "CHALLENGER" or rc == "C":
+        return "Challenger"
+    if rc == "D" or any(k in tl for k in ("davis cup", "billie jean", "united cup", "laver cup")):
+        return "Team"
+    if rc in ("M", "1000") or any(
+        k in tl
+        for k in (
+            "indian wells", "bnp paribas open", "miami open", "monte-carlo", "monte carlo",
+            "madrid open", "mutua madrid", "internazionali", "italian open", "rome",
+            "canadian open", "national bank open", "cincinnati", "shanghai",
+            "rolex paris", "paris masters", "china open", "wuhan open",
+            "qatar totalenergies", "dubai duty free",
+        )
+    ):
+        return "1000"
+    if rc == "500":
+        return "500"
+    if rc in ("250", "A"):
+        return "250"
+    return "250"
+
+
+def build_calendar_payload(
+    df: pd.DataFrame,
+    tourney_surface_map: dict[str, str],
+    built_matches: list[dict],
+) -> dict:
+    today_dt = datetime.now(ET_TZ).date()
+    today_str = today_dt.strftime("%Y-%m-%d")
+    cur_year = today_dt.year
+
+    # 1. Extract historical tournament metadata & champions from TML (cur_year - 1 & cur_year)
+    tml_meta: dict[tuple[str, str], dict] = {}       # (tour, norm_key) -> { level, surface, indoor, drawSize }
+    tml_champs: dict[tuple[int, str, str], dict] = {} # (year, tour, norm_key) -> rec
+    tml_season_events: dict[int, list[dict]] = defaultdict(list)
+
+    recent_df = df[df["tourney_dt"].dt.year >= cur_year - 1].copy()
+    for (tour_raw, tid), grp in recent_df.groupby(["tour", "tourney_id"], sort=False):
+        tour = "CHALLENGER" if tour_raw == "chall" else ("WTA" if tour_raw == "wta" else "ATP")
+        first = grp.iloc[0]
+        tname = str(first.get("tourney_name") or "").strip()
+        if not tname:
+            continue
+        nt = norm_tourney(tname)
+        raw_nt = norm_text(tname)
+        yr = int(first["tourney_dt"].year)
+        start_d = first["tourney_dt"].strftime("%Y-%m-%d")
+        end_d = grp["day"].max().strftime("%Y-%m-%d")
+        surf = str(first.get("surface") or "Hard")
+        raw_lvl = str(first.get("tourney_level") or "")
+        lvl = _classify_level(raw_lvl == "G", raw_lvl, tname, tour)
+        ind_raw = str(first.get("indoor") or "").strip().lower()
+        indoor = True if ind_raw.startswith(("i", "y", "1", "t")) else (False if ind_raw.startswith(("o", "n", "0", "f")) else None)
+        draw_sz = clean_val(first.get("draw_size"))
+
+        finals = grp[grp["round"] == "F"]
+        champ = runner = fscore = None
+        if len(finals) > 0:
+            frow = finals.iloc[-1]
+            champ = clean_val(frow.get("winner_name"))
+            runner = clean_val(frow.get("loser_name"))
+            fscore = clean_val(frow.get("score"))
+
+        meta_obj = {
+            "level": lvl,
+            "surface": surf,
+            "indoor": indoor,
+            "drawSize": int(draw_sz) if draw_sz else None,
+        }
+        rec = {
+            "id": f"tml-{yr}-{tour.lower()}-{tid}",
+            "season": yr,
+            "tour": tour,
+            "name": tname,
+            "normName": nt,
+            "rawNorm": raw_nt,
+            "startDate": start_d,
+            "endDate": end_d,
+            "surface": surf,
+            "level": lvl,
+            "isMajor": lvl == "Grand Slam",
+            "indoor": indoor,
+            "venue": None,
+            "champion": champ,
+            "runnerUp": runner,
+            "finalScore": fscore,
+        }
+        for k_str in {nt, raw_nt}:
+            if k_str:
+                tml_meta[(tour, k_str)] = meta_obj
+                tml_champs[(yr, tour, k_str)] = rec
+        if yr == cur_year:
+            tml_season_events[yr].append(rec)
+
+    # 2. Index active slate matches by tournament name (both exact & normalized)
+    active_by_norm: dict[tuple[str, str], dict] = {}
+    for m in built_matches:
+        nt = norm_tourney(m["tournament"])
+        key = (m["tour"], nt)
+        if key not in active_by_norm:
+            active_by_norm[key] = {"count": 0, "exactName": m["tournament"]}
+        active_by_norm[key]["count"] += 1
+
+    # 3. Fetch ESPN full-year schedules for cur_year & cur_year + 1
+    espn_venues: dict[tuple[str, str], str] = {}
+    espn_by_season: dict[int, list[dict]] = defaultdict(list)
+
+    for yr in (cur_year, cur_year + 1):
+        for espn_tour, tour_lbl, win_slug in (("atp", "ATP", "mens-singles"), ("wta", "WTA", "womens-singles")):
+            url = f"https://site.api.espn.com/apis/site/v2/sports/tennis/{espn_tour}/scoreboard?dates={yr}"
+            try:
+                r = requests.get(url, headers=HTTP_HEADERS, timeout=20)
+                if r.status_code != 200:
+                    continue
+                evs = r.json().get("events") or []
+            except Exception:
+                evs = []
+
+            for ev in evs:
+                tname = (ev.get("name") or ev.get("shortName") or "").strip()
+                if not tname:
+                    continue
+                nt = norm_tourney(tname)
+                s_date = str(ev.get("date") or "")[:10]
+                e_date = str(ev.get("endDate") or s_date)[:10]
+                if len(s_date) != 10:
+                    continue
+                venue = ((ev.get("venue") or {}).get("displayName") or "").strip() or None
+                if venue:
+                    espn_venues[(tour_lbl, nt)] = venue
+                prev_champ = None
+                for pw in ev.get("previousWinners") or []:
+                    slug = ((pw.get("type") or {}).get("slug") or "").lower()
+                    if slug == win_slug and pw.get("displayName"):
+                        prev_champ = str(pw["displayName"]).strip()
+                        break
+
+                espn_by_season[yr].append({
+                    "espnId": str(ev.get("id") or ""),
+                    "season": yr,
+                    "tour": tour_lbl,
+                    "name": tname,
+                    "normName": nt,
+                    "startDate": s_date,
+                    "endDate": e_date,
+                    "isMajor": bool(ev.get("major")),
+                    "venue": venue,
+                    "prevChamp": prev_champ,
+                })
+
+    def candidate_keys(tname: str, venue: str | None) -> list[str]:
+        keys = [norm_tourney(tname), norm_text(tname)]
+        if venue:
+            parts = [norm_text(p) for p in venue.split(",") if p.strip()]
+            for p in parts[:2]:
+                if p:
+                    keys.append(p)
+        # Also first significant word of norm_tourney (e.g., "brisbane anz" -> "brisbane", "barcelona banc" -> "barcelona")
+        nt_words = [w for w in norm_tourney(tname).split() if len(w) >= 4]
+        if nt_words:
+            keys.append(nt_words[0])
+            if len(nt_words) >= 2:
+                keys.append(f"{nt_words[0]} {nt_words[1]}")
+        out = []
+        for k in keys:
+            if k and k not in out:
+                out.append(k)
+        return out
+
+    def match_tml_record(yr_val: int, tour_val: str, tname: str, venue: str | None, start_d: str) -> tuple[dict | None, dict | None]:
+        cands = candidate_keys(tname, venue)
+        other_tour = "ATP" if tour_val == "WTA" else "WTA"
+        meta = None
+        for ck in cands:
+            if (tour_val, ck) in tml_meta:
+                meta = tml_meta[(tour_val, ck)]
+                break
+        if meta is None:
+            for ck in cands:
+                if (other_tour, ck) in tml_meta:
+                    meta = tml_meta[(other_tour, ck)]
+                    break
+        champ_rec = None
+        for ck in cands:
+            rec = tml_champs.get((yr_val, tour_val, ck))
+            if rec:
+                # Verify date is reasonably close (within 40 days) so e.g. two events in same city don't collide
+                try:
+                    d1 = datetime.strptime(start_d, "%Y-%m-%d").date()
+                    d2 = datetime.strptime(rec["startDate"], "%Y-%m-%d").date()
+                    if abs((d1 - d2).days) <= 45:
+                        champ_rec = rec
+                        break
+                except Exception:
+                    champ_rec = rec
+                    break
+        return meta, champ_rec
+
+    # 4. Merge ESPN + TML per season cleanly
+    seasons = [cur_year + 1, cur_year] if espn_by_season.get(cur_year + 1) else [cur_year]
+    events_out: list[dict] = []
+
+    for yr in seasons:
+        seen_keys: set[tuple[str, str]] = set()
+        matched_tml_ids: set[str] = set()
+
+        # First: ESPN ATP/WTA calendar entries
+        for ev in espn_by_season.get(yr, []):
+            tour = ev["tour"]
+            nt = ev["normName"]
+            key = (tour, nt)
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+
+            venue = ev["venue"] or espn_venues.get(key) or espn_venues.get(("ATP" if tour == "WTA" else "WTA", nt))
+            meta, tml_cur = match_tml_record(yr, tour, ev["name"], venue, ev["startDate"])
+            _, tml_prev = match_tml_record(yr - 1, tour, ev["name"], venue, ev["startDate"].replace(str(yr), str(yr - 1), 1))
+            meta = meta or {}
+            if tml_cur:
+                matched_tml_ids.add(tml_cur["id"])
+                seen_keys.add((tour, tml_cur["normName"]))
+
+            surf = meta.get("surface") or normalize_surface(None, f"{ev['name']} {venue or ''}", tourney_surface_map)
+            lvl = _classify_level(ev["isMajor"], None, ev["name"], tour)
+            if meta.get("level") and meta["level"] != "250" and lvl == "250":
+                lvl = meta["level"]
+
+            champ = tml_cur["champion"] if tml_cur else None
+            runner = tml_cur["runnerUp"] if tml_cur else None
+            fscore = tml_cur["finalScore"] if tml_cur else None
+            defending = ev["prevChamp"] or (tml_prev["champion"] if tml_prev else None)
+
+            if ev["startDate"] <= today_str <= ev["endDate"]:
+                status = "active"
+            elif ev["endDate"] < today_str or champ:
+                status = "completed"
+            else:
+                status = "upcoming"
+
+            act = active_by_norm.get(key) if yr == cur_year else None
+            if not act and tml_cur and yr == cur_year:
+                act = active_by_norm.get((tour, tml_cur["normName"]))
+            try:
+                month_num = int(ev["startDate"][5:7])
+            except Exception:
+                month_num = 1
+
+            events_out.append({
+                "id": f"cal-{yr}-{tour.lower()}-{ev['espnId'] or nt}",
+                "season": yr,
+                "tour": tour,
+                "name": ev["name"],
+                "startDate": ev["startDate"],
+                "endDate": ev["endDate"],
+                "month": month_num,
+                "monthLabel": MONTH_NAMES[month_num] if 1 <= month_num <= 12 else "Jan",
+                "surface": surf,
+                "level": lvl,
+                "isMajor": lvl == "Grand Slam",
+                "indoor": meta.get("indoor"),
+                "venue": venue,
+                "status": status,
+                "defendingChampion": defending,
+                "champion": champ,
+                "runnerUp": runner,
+                "finalScore": fscore,
+                "activeMatchCount": act["count"] if act else 0,
+                "slateTourneyName": act["exactName"] if act else None,
+            })
+
+        # Second: TML cur_year ATP/WTA events missed by ESPN + full Challenger calendar
+        if yr == cur_year:
+            for tev in tml_season_events.get(yr, []):
+                if tev["id"] in matched_tml_ids:
+                    continue
+                tour = tev["tour"]
+                nt = tev["normName"]
+                # Skip individual Davis Cup / BJK tie rows (keep main tours & Challengers crisp)
+                if tev["level"] == "Team" and (":" in tev["name"] or "play-offs" in tev["name"].lower()):
+                    continue
+                key = (tour, nt)
+                dedup_key = (tour, nt, tev["startDate"][:7]) if tour == "CHALLENGER" else key
+                if key in seen_keys or dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+                if tour != "CHALLENGER":
+                    seen_keys.add(key)
+
+                act = active_by_norm.get(key)
+                status = "active" if (tev["startDate"] <= today_str <= tev["endDate"] or (act and not tev["champion"])) else "completed"
+                try:
+                    month_num = int(tev["startDate"][5:7])
+                except Exception:
+                    month_num = 1
+
+                events_out.append({
+                    "id": tev["id"],
+                    "season": yr,
+                    "tour": tour,
+                    "name": tev["name"],
+                    "startDate": tev["startDate"],
+                    "endDate": tev["endDate"],
+                    "month": month_num,
+                    "monthLabel": MONTH_NAMES[month_num] if 1 <= month_num <= 12 else "Jan",
+                    "surface": tev["surface"],
+                    "level": tev["level"],
+                    "isMajor": tev["isMajor"],
+                    "indoor": tev["indoor"],
+                    "venue": espn_venues.get((tour, nt)),
+                    "status": status,
+                    "defendingChampion": None,
+                    "champion": tev["champion"],
+                    "runnerUp": tev["runnerUp"],
+                    "finalScore": tev["finalScore"],
+                    "activeMatchCount": act["count"] if act else 0,
+                    "slateTourneyName": act["exactName"] if act else None,
+                })
+
+            # Third: ensure any currently active tournament on built_matches (e.g. Dec live Challengers) is listed
+            for (tour, nt), act in active_by_norm.items():
+                if (tour, nt) in seen_keys:
+                    continue
+                sample_m = next((m for m in built_matches if m["tour"] == tour and norm_tourney(m["tournament"]) == nt), None)
+                if not sample_m:
+                    continue
+                seen_keys.add((tour, nt))
+                s_date = sample_m["date"]
+                try:
+                    month_num = int(s_date[5:7])
+                except Exception:
+                    month_num = today_dt.month
+                events_out.append({
+                    "id": f"cal-live-{yr}-{tour.lower()}-{nt}",
+                    "season": yr,
+                    "tour": tour,
+                    "name": act["exactName"],
+                    "startDate": s_date,
+                    "endDate": s_date,
+                    "month": month_num,
+                    "monthLabel": MONTH_NAMES[month_num] if 1 <= month_num <= 12 else "Dec",
+                    "surface": sample_m["surface"],
+                    "level": _classify_level(False, None, act["exactName"], tour),
+                    "isMajor": False,
+                    "indoor": sample_m.get("indoor"),
+                    "venue": None,
+                    "status": "active",
+                    "defendingChampion": None,
+                    "champion": None,
+                    "runnerUp": None,
+                    "finalScore": None,
+                    "activeMatchCount": act["count"],
+                    "slateTourneyName": act["exactName"],
+                })
+
+    tour_order = {"ATP": 0, "WTA": 1, "CHALLENGER": 2}
+    events_out.sort(key=lambda x: (x["season"], x["startDate"], tour_order.get(x["tour"], 9), x["name"]))
+    default_season = (cur_year + 1) if (today_dt.month >= 11 and (cur_year + 1) in seasons) else cur_year
+
+    return {
+        "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "todayDate": today_str,
+        "seasons": seasons,
+        "defaultSeason": default_season,
+        "totalEvents": len(events_out),
+        "events": events_out,
+    }
+
+
 def main() -> None:
     t0 = time.time()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    calendar_only = "--calendar-only" in sys.argv
     lta_key = os.environ.get("LIVETENNISAPI_KEY", "").strip()
     odds_key = os.environ.get("ODDS_API_KEY", "").strip()
 
     print("1/5 Loading TennisMyLife historical matches (2010–present + ongoing)...", flush=True)
     df = load_matches(from_year=2010, include_ongoing=True)
     print(f"    Loaded {len(df)} matches through {df['day'].max().date()}", flush=True)
+
+    if calendar_only:
+        surf_counts: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        for tname, surf in zip(df["tourney_name"], df["surface"]):
+            nt = norm_tourney(str(tname or ""))
+            if nt:
+                surf_counts[nt][str(surf)] += 1
+        t_surf_map = {nt: max(c.items(), key=lambda kv: kv[1])[0] for nt, c in surf_counts.items() if c}
+        existing_matches = []
+        mp = OUT_DIR / "matches.json"
+        if mp.exists():
+            existing_matches = json.loads(mp.read_text()).get("matches", [])
+        cal = sanitize_json(build_calendar_payload(df, t_surf_map, existing_matches))
+        (OUT_DIR / "calendar.json").write_text(json.dumps(cal, separators=(",", ":"), allow_nan=False))
+        print(f"Calendar built in {time.time() - t0:.1f}s | seasons={cal['seasons']} | events={cal['totalEvents']}", flush=True)
+        return
 
     print("2/5 Building leak-free Elo & surface-adjusted feature state...", flush=True)
     feat, fb = build_features(df)
@@ -1891,11 +2287,13 @@ def main() -> None:
     print("5/5 Writing JSON payloads to web/public/data/tennis/...", flush=True)
     players_payload = build_players_payload(store, fb, feat["day"].max())
     research_payload = build_research_payload()
+    calendar_payload = build_calendar_payload(df, store.tourney_surface_map, built_matches)
 
     for fname, payload in (
         ("matches.json", matches_payload),
         ("players.json", players_payload),
         ("research.json", research_payload),
+        ("calendar.json", calendar_payload),
     ):
         clean_obj = sanitize_json(payload)
         dumped = (
@@ -1907,10 +2305,11 @@ def main() -> None:
 
     print(
         f"Done in {time.time() - t0:.1f}s | matches={len(built_matches)} (upcoming={matches_payload['summary']['upcomingCount']}, "
-        f"final={matches_payload['summary']['finalCount']}) | players={players_payload['playerCount']} | h2hPairs={players_payload['h2hPairCount']}",
+        f"final={matches_payload['summary']['finalCount']}) | players={players_payload['playerCount']} | h2hPairs={players_payload['h2hPairCount']} | calendar={calendar_payload['totalEvents']}",
         flush=True,
     )
 
 
 if __name__ == "__main__":
     main()
+

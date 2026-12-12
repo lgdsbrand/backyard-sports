@@ -348,3 +348,36 @@ export interface TennisResearchPayload {
   };
   takeaways: string[];
 }
+
+export interface TennisCalendarEvent {
+  id: string;
+  season: number;
+  tour: TennisTour;
+  name: string;
+  startDate: string;
+  endDate: string;
+  month: number;
+  monthLabel: string;
+  surface: TennisSurface;
+  level: string;
+  isMajor: boolean;
+  indoor: boolean | null;
+  venue: string | null;
+  status: "active" | "upcoming" | "completed";
+  defendingChampion: string | null;
+  champion: string | null;
+  runnerUp: string | null;
+  finalScore: string | null;
+  activeMatchCount: number;
+  slateTourneyName: string | null;
+}
+
+export interface TennisCalendarPayload {
+  generatedAt: string;
+  todayDate: string;
+  seasons: number[];
+  defaultSeason: number;
+  totalEvents: number;
+  events: TennisCalendarEvent[];
+}
+

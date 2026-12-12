@@ -5,6 +5,8 @@ import { SavedFilterBar } from "./SavedFilterBar";
 import type { SinglePlayMarket, TrackedPlay } from "@/lib/canvasCards";
 import { useSavedFiltersStore } from "@/lib/savedFilters";
 import type {
+  TennisCalendarEvent,
+  TennisCalendarPayload,
   TennisExplorerH2HPair,
   TennisExplorerPlayer,
   TennisMatch,
@@ -18,18 +20,56 @@ import type {
   TennisTourneyHistory,
 } from "@/lib/tennisTypes";
 
-type TennisSubTab = "slate" | "explorer" | "research";
+type TennisSubTab = "slate" | "calendar" | "explorer" | "research";
 type MatchDetailTab = "h2h" | "tourney" | "surface" | "setsGames";
 
 interface TennisHubProps {
   matchesPayload: TennisMatchesPayload | null;
   playersPayload: TennisPlayersPayload | null;
   researchPayload: TennisResearchPayload | null;
+  calendarPayload: TennisCalendarPayload | null;
   unitSize: number;
   activeCheckedIds: Set<string>;
   parlayMode: boolean;
   onTogglePlay: (play: Omit<TrackedPlay, "addedAt" | "status">) => void;
   cloudSignedIn?: boolean;
+}
+
+const FULL_MONTH_NAMES = [
+  "",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+function fmtCalDateRange(startDate: string, endDate: string): string {
+  const fmt = (d: string) => {
+    const parts = d.split("-");
+    if (parts.length !== 3) return d;
+    const m = Number(parts[1]);
+    const day = Number(parts[2]);
+    const mon = FULL_MONTH_NAMES[m]?.slice(0, 3) || parts[1];
+    return `${mon} ${day}`;
+  };
+  if (!endDate || startDate === endDate) return fmt(startDate);
+  return `${fmt(startDate)} – ${fmt(endDate)}`;
+}
+
+function levelBadgeClass(level: string): string {
+  if (level === "Grand Slam") return "ten-lvl-slam";
+  if (level === "1000" || level === "Finals") return "ten-lvl-1000";
+  if (level === "500") return "ten-lvl-500";
+  if (level === "Challenger") return "ten-lvl-chall";
+  return "ten-lvl-250";
 }
 
 function fmtOdds(odds: number | null | undefined): string {
@@ -425,6 +465,7 @@ export default function TennisHub({
   matchesPayload,
   playersPayload,
   researchPayload,
+  calendarPayload,
   unitSize,
   activeCheckedIds,
   parlayMode,
@@ -443,11 +484,22 @@ export default function TennisHub({
   const [selectedDate, setSelectedDate] = useState<string>(defaultDate);
   const [tourFilter, setTourFilter] = useState<string>("ALL");
   const [surfaceFilter, setSurfaceFilter] = useState<string>("ALL");
+  const [tourneyFilter, setTourneyFilter] = useState<string>("ALL");
   const [search, setSearch] = useState<string>("");
   const [showRules, setShowRules] = useState<boolean>(true);
   const [expandedDetails, setExpandedDetails] = useState<Record<string, boolean>>({});
   const [detailTabs, setDetailTabs] = useState<Record<string, MatchDetailTab>>({});
   const [cardSurfaceView, setCardSurfaceView] = useState<Record<string, TennisSurfaceKey>>({});
+
+  // Calendar subtab state
+  const [calSeason, setCalSeason] = useState<number>(
+    calendarPayload?.defaultSeason ?? calendarPayload?.seasons?.[0] ?? 2027
+  );
+  const [calTour, setCalTour] = useState<string>("ALL");
+  const [calSurface, setCalSurface] = useState<string>("ALL");
+  const [calLevel, setCalLevel] = useState<string>("ALL");
+  const [calMonth, setCalMonth] = useState<number>(0); // 0 = All Months
+  const [calSearch, setCalSearch] = useState<string>("");
 
   // Suggested plays filter state + SavedFilterBar
   const [minProb, setMinProb] = useState<number>(58);
@@ -467,6 +519,7 @@ export default function TennisHub({
     if (typeof cfg.maxOdds === "number") setMaxOdds(cfg.maxOdds);
     if (typeof cfg.tourFilter === "string") setTourFilter(cfg.tourFilter);
     if (typeof cfg.surfaceFilter === "string") setSurfaceFilter(cfg.surfaceFilter);
+    if (typeof cfg.tourneyFilter === "string") setTourneyFilter(cfg.tourneyFilter);
   };
 
   if (savedKey && savedKey !== appliedKey) {
@@ -481,6 +534,7 @@ export default function TennisHub({
     setMaxOdds(240);
     setTourFilter("ALL");
     setSurfaceFilter("ALL");
+    setTourneyFilter("ALL");
   };
 
   // Explorer state
@@ -546,6 +600,34 @@ export default function TennisHub({
     return previewMatchupMarkov(activePlayerA, activePlayerB, expSurface, expBestOf, playersPayload.surfaceMu);
   }, [activePlayerA, activePlayerB, expSurface, expBestOf, playersPayload]);
 
+  // Tournaments available on the current date / tour / surface slice
+  const availableTournaments = useMemo(() => {
+    if (!matchesPayload) return [] as Array<{ name: string; count: number; tour: TennisTour; surface: TennisSurface }>;
+    const map = new Map<string, { name: string; count: number; tour: TennisTour; surface: TennisSurface }>();
+    for (const m of matchesPayload.matches) {
+      if (selectedDate && selectedDate !== "ALL" && m.date !== selectedDate) continue;
+      if (tourFilter !== "ALL" && m.tour !== tourFilter) continue;
+      if (surfaceFilter !== "ALL" && m.surface !== surfaceFilter) continue;
+      const cur = map.get(m.tournament);
+      if (cur) {
+        cur.count += 1;
+      } else {
+        map.set(m.tournament, {
+          name: m.tournament,
+          count: 1,
+          tour: m.tour,
+          surface: m.surface,
+        });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [matchesPayload, selectedDate, tourFilter, surfaceFilter]);
+
+  const effectiveTourneyFilter =
+    tourneyFilter === "ALL" || availableTournaments.some((t) => t.name === tourneyFilter)
+      ? tourneyFilter
+      : "ALL";
+
   const filteredMatches = useMemo(() => {
     if (!matchesPayload) return [];
     const q = search.trim().toLowerCase();
@@ -553,13 +635,56 @@ export default function TennisHub({
       if (selectedDate && selectedDate !== "ALL" && m.date !== selectedDate) return false;
       if (tourFilter !== "ALL" && m.tour !== tourFilter) return false;
       if (surfaceFilter !== "ALL" && m.surface !== surfaceFilter) return false;
+      if (effectiveTourneyFilter !== "ALL" && m.tournament !== effectiveTourneyFilter) return false;
       if (q) {
         const hay = `${m.playerA.name} ${m.playerB.name} ${m.tournament} ${m.surface} ${m.round} ${m.playerA.country} ${m.playerB.country}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [matchesPayload, selectedDate, tourFilter, surfaceFilter, search]);
+  }, [matchesPayload, selectedDate, tourFilter, surfaceFilter, effectiveTourneyFilter, search]);
+
+  // Season Calendar filtered events & month groups
+  const seasonEvents = useMemo(() => {
+    if (!calendarPayload) return [] as TennisCalendarEvent[];
+    return calendarPayload.events.filter((e) => e.season === calSeason);
+  }, [calendarPayload, calSeason]);
+
+  const filteredCalEvents = useMemo(() => {
+    const q = calSearch.trim().toLowerCase();
+    return seasonEvents.filter((e) => {
+      if (calTour !== "ALL" && e.tour !== calTour) return false;
+      if (calSurface !== "ALL" && e.surface !== calSurface) return false;
+      if (calLevel !== "ALL") {
+        if (calLevel === "1000" && e.level !== "1000" && e.level !== "Finals") return false;
+        else if (calLevel !== "1000" && e.level !== calLevel) return false;
+      }
+      if (calMonth !== 0 && e.month !== calMonth) return false;
+      if (q) {
+        const hay = `${e.name} ${e.venue || ""} ${e.champion || ""} ${e.defendingChampion || ""} ${e.surface} ${e.level} ${e.tour}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [seasonEvents, calTour, calSurface, calLevel, calMonth, calSearch]);
+
+  const calEventsByMonth = useMemo(() => {
+    const map = new Map<number, TennisCalendarEvent[]>();
+    for (const ev of filteredCalEvents) {
+      const list = map.get(ev.month) || [];
+      list.push(ev);
+      map.set(ev.month, list);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+  }, [filteredCalEvents]);
+
+  const jumpToSlateTourney = (tourneyName: string) => {
+    setSelectedDate("ALL");
+    setTourFilter("ALL");
+    setSurfaceFilter("ALL");
+    setTourneyFilter(tourneyName);
+    setSubTab("slate");
+  };
 
   const trackPlay = (
     id: string,
@@ -740,6 +865,7 @@ export default function TennisHub({
         {(
           [
             { id: "slate", label: "Matches & Predictions" },
+            { id: "calendar", label: "Tourney Schedule" },
             { id: "explorer", label: "Player & H2H Explorer" },
             { id: "research", label: "Model Lab & What Matters" },
           ] as Array<{ id: TennisSubTab; label: string }>
@@ -798,8 +924,15 @@ export default function TennisHub({
               <div>
                 <strong>Mid-December Tour Offseason:</strong> Only year-end events like the{" "}
                 <em>Next Gen ATP Finals</em> and late Challengers are active this week, so sportsbook odds are sparse until
-                the 2027 ATP/WTA swings begin. You can explore real career H2H, surface splits, and live simulations for any{" "}
-                top {playersPayload?.playerCount ?? 120} ATP/WTA/Challenger stars right now in{" "}
+                the 2027 ATP/WTA swings begin. Check the full year&apos;s draws in{" "}
+                <button
+                  type="button"
+                  className="ten-inline-link"
+                  onClick={() => setSubTab("calendar")}
+                >
+                  Tourney Schedule
+                </button>{" "}
+                or simulate any top {playersPayload?.playerCount ?? 120} stars in{" "}
                 <button
                   type="button"
                   className="ten-inline-link"
@@ -811,7 +944,7 @@ export default function TennisHub({
             </div>
           )}
 
-          {/* Date Selector Bar & Tour/Surface Filters */}
+          {/* Date Selector Bar & Tour/Surface/Tournament Filters */}
           <div className="panel ten-controls-card">
             <div className="cbb-date-bar" role="tablist" aria-label="Tennis slate dates">
               {matchesPayload.dates.map((d) => {
@@ -880,6 +1013,23 @@ export default function TennisHub({
                 ))}
               </div>
 
+              <select
+                id="ten-tourney-select"
+                className="ten-tourney-select"
+                aria-label="Filter by tournament"
+                value={effectiveTourneyFilter}
+                onChange={(e) => setTourneyFilter(e.target.value)}
+              >
+                <option value="ALL">
+                  All Tournaments ({availableTournaments.reduce((acc, t) => acc + t.count, 0)})
+                </option>
+                {availableTournaments.map((t) => (
+                  <option key={t.name} value={t.name}>
+                    {t.name} · {t.tour} ({t.count})
+                  </option>
+                ))}
+              </select>
+
               <input
                 type="text"
                 className="cbb-search-input"
@@ -888,6 +1038,31 @@ export default function TennisHub({
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
+
+            {availableTournaments.length > 1 && (
+              <div className="ten-tourney-chips" role="group" aria-label="Quick tournament selector">
+                <span className="ten-tc-lbl">Active Tournaments:</span>
+                <button
+                  type="button"
+                  className={`ten-tc-chip ${effectiveTourneyFilter === "ALL" ? "active" : ""}`}
+                  onClick={() => setTourneyFilter("ALL")}
+                >
+                  All ({availableTournaments.reduce((acc, t) => acc + t.count, 0)})
+                </button>
+                {availableTournaments.map((t) => (
+                  <button
+                    key={t.name}
+                    type="button"
+                    className={`ten-tc-chip ${effectiveTourneyFilter === t.name ? "active" : ""}`}
+                    onClick={() => setTourneyFilter(t.name)}
+                  >
+                    <span className={`ten-tc-dot ${surfBadgeClass(t.surface)}`} />
+                    <span>{t.name}</span>
+                    <span className="ten-tc-cnt">{t.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Suggested Tennis Plays + SavedFilterBar */}
@@ -963,6 +1138,7 @@ export default function TennisHub({
                     maxOdds,
                     tourFilter,
                     surfaceFilter,
+                    tourneyFilter: effectiveTourneyFilter,
                   }}
                   onApplyConfig={applyFilterConfig}
                   onResetDefaults={resetRules}
@@ -1647,7 +1823,241 @@ export default function TennisHub({
         </>
       )}
 
-      {/* ======================== SUBTAB 2: PLAYER & H2H EXPLORER ======================== */}
+      {/* ======================== SUBTAB 2: TOURNEY SCHEDULE (FULL YEAR) ======================== */}
+      {subTab === "calendar" && (
+        <>
+          {!calendarPayload ? (
+            <div className="panel" style={{ padding: "24px" }}>
+              <p className="section-sub">Tournament calendar data is not loaded yet.</p>
+            </div>
+          ) : (
+            <>
+              {/* Season KPI Summary */}
+              <div className="ten-kpi-grid">
+                <div className="ten-kpi-card">
+                  <span className="ten-kpi-lbl">Season Shown</span>
+                  <strong className="ten-kpi-val">{calSeason}</strong>
+                  <span className="ten-kpi-sub">{filteredCalEvents.length} matching events</span>
+                </div>
+                <div className="ten-kpi-card">
+                  <span className="ten-kpi-lbl">Grand Slams</span>
+                  <strong className="ten-kpi-val">
+                    {filteredCalEvents.filter((e) => e.level === "Grand Slam").length}
+                  </strong>
+                  <span className="ten-kpi-sub">AO · RG · Wimbledon · US Open</span>
+                </div>
+                <div className="ten-kpi-card">
+                  <span className="ten-kpi-lbl">1000 &amp; Finals</span>
+                  <strong className="ten-kpi-val">
+                    {filteredCalEvents.filter((e) => e.level === "1000" || e.level === "Finals").length}
+                  </strong>
+                  <span className="ten-kpi-sub">Masters / WTA 1000 / Year-End</span>
+                </div>
+                <div className="ten-kpi-card">
+                  <span className="ten-kpi-lbl">Surface Split</span>
+                  <strong className="ten-kpi-val">
+                    {filteredCalEvents.filter((e) => e.surface === "Hard").length}H ·{" "}
+                    {filteredCalEvents.filter((e) => e.surface === "Clay").length}C ·{" "}
+                    {filteredCalEvents.filter((e) => e.surface === "Grass").length}G
+                  </strong>
+                  <span className="ten-kpi-sub">Hard / Clay / Grass</span>
+                </div>
+                <div className="ten-kpi-card">
+                  <span className="ten-kpi-lbl">Active on Slate</span>
+                  <strong className="ten-kpi-val">
+                    {seasonEvents.filter((e) => e.activeMatchCount > 0).length}
+                  </strong>
+                  <span className="ten-kpi-sub">Click any active event to view matches</span>
+                </div>
+              </div>
+
+              {/* Season & Filter Controls */}
+              <div className="panel ten-controls-card">
+                <div className="ten-cal-top-row">
+                  <div className="ten-pill-group" role="tablist" aria-label="Select tennis season">
+                    {calendarPayload.seasons.map((yr) => {
+                      const cnt = calendarPayload.events.filter((e) => e.season === yr).length;
+                      return (
+                        <button
+                          key={yr}
+                          type="button"
+                          id={`ten-cal-season-${yr}`}
+                          role="tab"
+                          aria-selected={calSeason === yr}
+                          className={`ten-season-btn ${calSeason === yr ? "active" : ""}`}
+                          onClick={() => {
+                            setCalSeason(yr);
+                            setCalMonth(0);
+                          }}
+                        >
+                          <span>{yr} {yr > Number(calendarPayload.todayDate.slice(0, 4)) ? "Schedule" : "Full Season"}</span>
+                          <span className="ten-season-cnt">{cnt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="ten-pill-group">
+                    {(["ALL", "ATP", "WTA", "CHALLENGER"] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        className={`ten-filter-pill ${calTour === t ? "active" : ""}`}
+                        onClick={() => setCalTour(t)}
+                      >
+                        {t === "ALL" ? "All Tours" : t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="ten-filter-row">
+                  <div className="ten-pill-group">
+                    {(["ALL", "Hard", "Clay", "Grass"] as const).map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        className={`ten-filter-pill ${calSurface === s ? "active" : ""}`}
+                        onClick={() => setCalSurface(s)}
+                      >
+                        {s === "ALL" ? "All Surfaces" : s}
+                      </button>
+                    ))}
+                  </div>
+
+                  <select
+                    id="ten-cal-level-select"
+                    className="ten-tourney-select"
+                    aria-label="Filter tournament level"
+                    value={calLevel}
+                    onChange={(e) => setCalLevel(e.target.value)}
+                  >
+                    <option value="ALL">All Levels</option>
+                    <option value="Grand Slam">Grand Slams</option>
+                    <option value="1000">1000 / Finals</option>
+                    <option value="500">500 Series</option>
+                    <option value="250">250 Series</option>
+                    <option value="Challenger">Challenger Tour</option>
+                  </select>
+
+                  <select
+                    id="ten-cal-month-select"
+                    className="ten-tourney-select"
+                    aria-label="Filter month"
+                    value={calMonth}
+                    onChange={(e) => setCalMonth(Number(e.target.value))}
+                  >
+                    <option value={0}>All 12 Months</option>
+                    {FULL_MONTH_NAMES.slice(1).map((mName, idx) => (
+                      <option key={mName} value={idx + 1}>
+                        {mName}
+                      </option>
+                    ))}
+                  </select>
+
+                  <input
+                    type="text"
+                    className="cbb-search-input"
+                    placeholder="Search tournament, city, champion..."
+                    value={calSearch}
+                    onChange={(e) => setCalSearch(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Month-by-Month Schedule Groups */}
+              {calEventsByMonth.length > 0 ? (
+                <div className="ten-cal-months">
+                  {calEventsByMonth.map(([mNum, evs]) => (
+                    <section key={mNum} className="panel ten-cal-month-card">
+                      <div className="ten-cal-month-head">
+                        <h3 className="ten-sub-h3" style={{ margin: 0 }}>
+                          {FULL_MONTH_NAMES[mNum]} {calSeason}
+                        </h3>
+                        <span className="ten-cal-month-cnt">{evs.length} events</span>
+                      </div>
+
+                      <div className="ten-cal-grid">
+                        {evs.map((ev) => (
+                          <div
+                            key={ev.id}
+                            className={`ten-cal-item ${ev.isMajor ? "is-major" : ""} ${
+                              ev.status === "active" ? "is-active" : ""
+                            }`}
+                          >
+                            <div className="ten-cal-item-top">
+                              <div className="ten-cal-badges">
+                                <span className={`ten-tour-pill ${tourBadgeClass(ev.tour)}`}>{ev.tour}</span>
+                                <span className={`ten-lvl-pill ${levelBadgeClass(ev.level)}`}>{ev.level}</span>
+                                <span className={`ten-surf-pill sm ${surfBadgeClass(ev.surface)}`}>
+                                  {ev.surface}
+                                  {ev.indoor ? " · I" : ""}
+                                </span>
+                              </div>
+                              <span className={`ten-cal-status ${ev.status}`}>
+                                {ev.status === "active"
+                                  ? "ACTIVE"
+                                  : ev.status === "upcoming"
+                                    ? "UPCOMING"
+                                    : "FINAL"}
+                              </span>
+                            </div>
+
+                            <div className="ten-cal-title">{ev.name}</div>
+
+                            <div className="ten-cal-meta">
+                              <span className="mono">{fmtCalDateRange(ev.startDate, ev.endDate)}</span>
+                              {ev.venue && <span>· {ev.venue}</span>}
+                            </div>
+
+                            <div className="ten-cal-foot">
+                              {ev.champion ? (
+                                <div className="ten-cal-champ">
+                                  <span>🏆 <strong>{ev.champion}</strong></span>
+                                  {ev.runnerUp && (
+                                    <span className="ten-cal-runner">
+                                      {" "}def. {ev.runnerUp}
+                                      {ev.finalScore ? ` (${ev.finalScore})` : ""}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : ev.defendingChampion ? (
+                                <div className="ten-cal-champ">
+                                  <span>Defending: <strong>{ev.defendingChampion}</strong></span>
+                                </div>
+                              ) : (
+                                <div className="ten-cal-champ muted">Draw TBA</div>
+                              )}
+
+                              {ev.activeMatchCount > 0 && ev.slateTourneyName && (
+                                <button
+                                  type="button"
+                                  className="ten-cal-view-btn"
+                                  onClick={() => jumpToSlateTourney(ev.slateTourneyName!)}
+                                >
+                                  View {ev.activeMatchCount} Match{ev.activeMatchCount === 1 ? "" : "es"} →
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div className="panel" style={{ padding: "24px", textAlign: "center" }}>
+                  <p className="section-sub">
+                    No tournaments match those filters in {calSeason}. Try switching to 2026 Full Season for Challenger events or clear filters above.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      {/* ======================== SUBTAB 3: PLAYER & H2H EXPLORER ======================== */}
       {subTab === "explorer" && (
         <>
           {!playersPayload ? (
