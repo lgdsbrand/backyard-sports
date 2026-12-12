@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T22:48:21Z",
+  "generatedAt": "2026-12-12T03:58:03Z",
   "totalFeatures": 56,
   "selectedCount": 8,
   "featureRankings": [
@@ -326,7 +326,7 @@
       "logLossGain5yr": 11.52,
       "logLossGain2026": 11.84,
       "auc5yr": 0.5868,
-      "auc2026": 0.5936,
+      "auc2026": 0.5938,
       "acc5yr": 57.12,
       "seasonsPositive": 6,
       "totalSeasons": 6,
@@ -551,7 +551,7 @@
       "logLossGain5yr": 2.43,
       "logLossGain2026": 7.07,
       "auc5yr": 0.5408,
-      "auc2026": 0.571,
+      "auc2026": 0.5711,
       "acc5yr": 53.8,
       "seasonsPositive": 6,
       "totalSeasons": 6,
@@ -686,7 +686,7 @@
       "logLossGain5yr": 0.9,
       "logLossGain2026": 0.45,
       "auc5yr": 0.5207,
-      "auc2026": 0.5142,
+      "auc2026": 0.5143,
       "acc5yr": 54.27,
       "seasonsPositive": 4,
       "totalSeasons": 6,
