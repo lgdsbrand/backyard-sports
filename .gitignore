@@ -19,3 +19,10 @@ web/out/
 
 # OS
 .DS_Store
+
+# Tennis raw data cache (TennisMyLife terms: no redistribution)
+pipelines/tennis/cache/
+pipelines/tennis/artifacts/tennis_features.pkl
+pipelines/tennis/artifacts/*.npy
+pipelines/tennis/artifacts/tennis_features.pkl
+pipelines/tennis/__pycache__/
