@@ -1,38 +1,38 @@
 {
-  "generatedAt": "2026-12-11T19:37:09.981241+00:00",
+  "generatedAt": "2026-12-12T10:27:39.823718+00:00",
   "season": "2026-27",
-  "yesterdayDate": "2026-12-10",
+  "yesterdayDate": "2026-12-11",
   "yesterday": {
-    "games": 19,
+    "games": 17,
     "fgMl": {
-      "wins": 16,
-      "losses": 3,
-      "winPct": 84.2
+      "wins": 15,
+      "losses": 2,
+      "winPct": 88.2
     },
     "fgSpread": {
-      "wins": 14,
-      "losses": 5,
-      "winPct": 73.7
+      "wins": 7,
+      "losses": 10,
+      "winPct": 41.2
     },
     "fgTotal": {
-      "wins": 11,
-      "losses": 8,
-      "winPct": 57.9
+      "wins": 13,
+      "losses": 4,
+      "winPct": 76.5
     },
     "h1Ml": {
-      "wins": 16,
-      "losses": 3,
-      "winPct": 84.2
+      "wins": 15,
+      "losses": 1,
+      "winPct": 93.8
     },
     "h1Spread": {
-      "wins": 11,
-      "losses": 8,
-      "winPct": 57.9
+      "wins": 9,
+      "losses": 7,
+      "winPct": 56.2
     },
     "h1Total": {
-      "wins": 12,
+      "wins": 11,
       "losses": 6,
-      "winPct": 66.7
+      "winPct": 64.7
     }
   },
   "seasonYtd": {
